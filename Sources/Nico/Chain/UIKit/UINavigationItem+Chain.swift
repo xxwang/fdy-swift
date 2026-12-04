@@ -283,12 +283,12 @@ public extension NCWrapper where Base: UINavigationItem {
     }
 }
 
+@available(iOS 26.0, *)
 public extension NCWrapper where Base: UINavigationItem {
     /// 导航栏副标题
     ///
     /// - Parameter subtitle: 要显示的副标题,传 `nil` 清空
     /// - Returns: `Self`
-    @available(iOS 26.0, *)
     @discardableResult
     func subtitle(_ subtitle: String?) -> Self {
         base.subtitle = subtitle
@@ -299,7 +299,6 @@ public extension NCWrapper where Base: UINavigationItem {
     ///
     /// - Parameter attributedSubtitle: 富文本副标题,传 `nil` 清空;优先级高于 `subtitle`
     /// - Returns: `Self`
-    @available(iOS 26.0, *)
     @discardableResult
     func attributedSubtitle(_ attributedSubtitle: AttributedString?) -> Self {
         base.attributedSubtitle = attributedSubtitle
@@ -310,7 +309,6 @@ public extension NCWrapper where Base: UINavigationItem {
     ///
     /// - Parameter largeSubtitle: 要显示的副标题,传 `nil` 清空
     /// - Returns: `Self`
-    @available(iOS 26.0, *)
     @discardableResult
     func largeSubtitle(_ largeSubtitle: String?) -> Self {
         base.largeSubtitle = largeSubtitle
@@ -321,7 +319,6 @@ public extension NCWrapper where Base: UINavigationItem {
     ///
     /// - Parameter largeAttributedSubtitle: 富文本副标题,传 `nil` 清空;优先级高于 `largeSubtitle`
     /// - Returns: `Self`
-    @available(iOS 26.0, *)
     @discardableResult
     func largeAttributedSubtitle(_ largeAttributedSubtitle: AttributedString?) -> Self {
         base.largeAttributedSubtitle = largeAttributedSubtitle
@@ -332,7 +329,6 @@ public extension NCWrapper where Base: UINavigationItem {
     ///
     /// - Parameter subtitleView: 要展示的视图,传 `nil` 清空;优先级高于 `subtitle` 与 `attributedSubtitle`
     /// - Returns: `Self`
-    @available(iOS 26.0, *)
     @discardableResult
     func subtitleView(_ subtitleView: UIView?) -> Self {
         base.subtitleView = subtitleView
@@ -343,7 +339,6 @@ public extension NCWrapper where Base: UINavigationItem {
     ///
     /// - Parameter largeSubtitleView: 要展示的视图,传 `nil` 清空;优先级高于其它副标题
     /// - Returns: `Self`
-    @available(iOS 26.0, *)
     @discardableResult
     func largeSubtitleView(_ largeSubtitleView: UIView?) -> Self {
         base.largeSubtitleView = largeSubtitleView
@@ -354,7 +349,6 @@ public extension NCWrapper where Base: UINavigationItem {
     ///
     /// - Parameter allowsToolbarIntegration: `true` 允许并入
     /// - Returns: `Self`
-    @available(iOS 26.0, *)
     @discardableResult
     func searchBarPlacementAllowsToolbarIntegration(_ allowsToolbarIntegration: Bool) -> Self {
         base.searchBarPlacementAllowsToolbarIntegration = allowsToolbarIntegration
@@ -365,7 +359,6 @@ public extension NCWrapper where Base: UINavigationItem {
     ///
     /// - Parameter allowsExternalIntegration: `true` 允许取走
     /// - Returns: `Self`
-    @available(iOS 26.0, *)
     @discardableResult
     func searchBarPlacementAllowsExternalIntegration(_ allowsExternalIntegration: Bool) -> Self {
         base.searchBarPlacementAllowsExternalIntegration = allowsExternalIntegration
@@ -376,7 +369,6 @@ public extension NCWrapper where Base: UINavigationItem {
     ///
     /// - Parameter attributedTitle: 富文本标题,传 `nil` 清空
     /// - Returns: `Self`
-    @available(iOS 26.0, *)
     @discardableResult
     func attributedTitle(_ attributedTitle: AttributedString?) -> Self {
         base.attributedTitle = attributedTitle

@@ -862,8 +862,7 @@ public extension Date {
     /// - Parameter component: 分量
     /// - Returns: 日期,不可用时返回 `nil`
     func nc_end(of component: Calendar.Component) -> Date? {
-        guard let next = self.nc_adding(component, value: 1) else { return nil }
-        guard let beginningOfNext = next.nc_beginning(of: component) else { return nil }
+        guard let next = self.nc_adding(component, value: 1), let beginningOfNext = next.nc_beginning(of: component) else { return nil }
         return beginningOfNext.nc_adding(.second, value: -1)
     }
 }

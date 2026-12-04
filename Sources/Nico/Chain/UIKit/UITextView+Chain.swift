@@ -285,12 +285,12 @@ public extension NCWrapper where Base: UITextView {
     }
 }
 
+@available(iOS 26.0, *)
 public extension NCWrapper where Base: UITextView {
     /// 全部选中区间
     ///
     /// - Parameter selectedRanges: 选中区间数组（按 UTF-16 单元,与 `NSRange` 口径一致）
     /// - Returns: `Self`
-    @available(iOS 26.0, *)
     @discardableResult
     func selectedRanges(_ selectedRanges: [NSRange]) -> Self {
         base.selectedRanges = selectedRanges

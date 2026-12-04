@@ -258,12 +258,12 @@ public extension NCWrapper where Base: WKWebView {
     }
 }
 
+@available(iOS 26.0, *)
 public extension NCWrapper where Base: WKWebView {
     /// 被遮挡区域的内容内边距
     ///
     /// - Parameter obscuredContentInsets: 内边距值
     /// - Returns: `Self`
-    @available(iOS 26.0, *)
     @discardableResult
     func obscuredContentInsets(_ obscuredContentInsets: UIEdgeInsets) -> Self {
         base.obscuredContentInsets = obscuredContentInsets

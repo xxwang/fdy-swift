@@ -203,8 +203,7 @@ public extension UIImage {
         mode: NCCompressionMode = .medium,
         qualityRange: ClosedRange<CGFloat> = UIImage.defaultQualityRange
     ) -> UIImage? {
-        guard let resizedImage = self.nc_resized(to: mode.resizedSize(for: self.size)) else { return nil }
-        guard let data = resizedImage.nc_compressedData(maxFileSize: mode.maxFileSize, qualityRange: qualityRange) else { return nil }
+        guard let resizedImage = self.nc_resized(to: mode.resizedSize(for: self.size)), let data = resizedImage.nc_compressedData(maxFileSize: mode.maxFileSize, qualityRange: qualityRange) else { return nil }
         return UIImage(data: data)
     }
 
@@ -736,7 +735,7 @@ public extension UIImage {
             }
         }
 
-        /// 辅助函数：判断是否为黑白
+        // 辅助函数：判断是否为黑白
         func isBlackOrWhite(_ color: UIColor) -> Bool {
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
             color.getRed(&r, green: &g, blue: &b, alpha: &a)
@@ -744,7 +743,7 @@ public extension UIImage {
             return gray < 0.1 || gray > 0.9
         }
 
-        /// 辅助函数：判断是否为深色
+        // 辅助函数：判断是否为深色
         func isDark(_ color: UIColor) -> Bool {
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
             color.getRed(&r, green: &g, blue: &b, alpha: &a)
@@ -752,7 +751,7 @@ public extension UIImage {
             return luminance < 0.5
         }
 
-        /// 辅助函数：判断两种颜色是否足够区分
+        // 辅助函数：判断两种颜色是否足够区分
         func isDistinct(_ c1: UIColor, _ c2: UIColor) -> Bool {
             var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0
             var r2: CGFloat = 0, g2: CGFloat = 0, b2: CGFloat = 0
@@ -762,7 +761,7 @@ public extension UIImage {
             return sqrt(dr * dr + dg * dg + db * db) > 0.2
         }
 
-        /// 辅助函数：判断颜色与背景是否有足够对比度
+        // 辅助函数：判断颜色与背景是否有足够对比度
         func hasContrast(_ color: UIColor, against background: UIColor) -> Bool {
             var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0
             var r2: CGFloat = 0, g2: CGFloat = 0, b2: CGFloat = 0
@@ -1010,8 +1009,7 @@ public extension UIImage {
     /// - Note: 坐标基于图片的自然尺寸(`size`),原点在左上角
     /// - Warning: 若图片无 `cgImage`(如 PDF、纯色图),返回 `nil`
     func nc_color(at point: CGPoint) -> UIColor? {
-        guard let cgImage = self.cgImage else { return nil }
-        guard point.x >= 0, point.y >= 0, point.x < self.size.width, point.y < self.size.height else {
+        guard let cgImage = self.cgImage, point.x >= 0, point.y >= 0, point.x < self.size.width, point.y < self.size.height else {
             return nil
         }
 

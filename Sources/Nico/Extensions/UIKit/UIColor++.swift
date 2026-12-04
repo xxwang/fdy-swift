@@ -464,8 +464,8 @@ public extension UIColor {
         let fg = color.nc_rgbComponents
 
         // 确保两个颜色都不是灰色系
-        if (bg.red - bg.green).nc_abs() < 0.03 && (bg.red - bg.blue).nc_abs() < 0.03 &&
-            (fg.red - fg.green).nc_abs() < 0.03 && (fg.red - fg.blue).nc_abs() < 0.03
+        if (bg.red - bg.green).nc_abs() < 0.03, (bg.red - bg.blue).nc_abs() < 0.03,
+           (fg.red - fg.green).nc_abs() < 0.03, (fg.red - fg.blue).nc_abs() < 0.03
         {
             return false
         }
@@ -579,8 +579,7 @@ public extension UIColor {
         startPoint: CGPoint = .zero,
         endPoint: CGPoint = CGPoint(x: 1, y: 1)
     ) -> UIImage? {
-        guard size.width > 0, size.height > 0 else { return nil }
-        guard colors.count >= 2 else { return nil }
+        guard size.width > 0, size.height > 0, colors.count >= 2 else { return nil }
 
         let finalLocations: [NSNumber] = if let provided = locations, provided.count == colors.count {
             provided.map { NSNumber(value: Double($0)) }

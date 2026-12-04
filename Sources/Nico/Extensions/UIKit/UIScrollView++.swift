@@ -112,7 +112,7 @@ public extension UIScrollView {
         let pageSize = self.bounds.size
         let totalPages = Int((totalSize.height / pageSize.height).nc_ceil())
 
-        /// 图形上下文须在整个分页渲染完成前保持打开,否则异步渲染会拿到已关闭的上下文得到空白图
+        // 图形上下文须在整个分页渲染完成前保持打开,否则异步渲染会拿到已关闭的上下文得到空白图
         func renderPage(index: Int) {
             let yOffset = CGFloat(index) * pageSize.height
             self.setContentOffset(CGPoint(x: 0, y: yOffset), animated: false)

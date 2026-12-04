@@ -30,12 +30,12 @@ public extension NCWrapper where Base: UIColorWell {
     }
 }
 
+@available(iOS 26.0, *)
 public extension NCWrapper where Base: UIColorWell {
     /// 是否支持吸管取色
     ///
     /// - Parameter supportsEyedropper: `true` 支持
     /// - Returns: `Self`
-    @available(iOS 26.0, *)
     @discardableResult
     func supportsEyedropper(_ supportsEyedropper: Bool) -> Self {
         base.supportsEyedropper = supportsEyedropper
@@ -46,7 +46,6 @@ public extension NCWrapper where Base: UIColorWell {
     ///
     /// - Parameter maximumLinearExposure: 上限值
     /// - Returns: `Self`
-    @available(iOS 26.0, *)
     @discardableResult
     func maximumLinearExposure(_ maximumLinearExposure: CGFloat) -> Self {
         base.maximumLinearExposure = maximumLinearExposure

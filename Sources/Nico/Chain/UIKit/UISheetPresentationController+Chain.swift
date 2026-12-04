@@ -114,12 +114,12 @@ public extension NCWrapper where Base: UISheetPresentationController {
 
 // MARK: - iOS 27.0 新增属性
 
+@available(iOS 27.0, *)
 public extension NCWrapper where Base: UISheetPresentationController {
     /// 首选展示位置
     ///
     /// - Parameter preferredPlacement: 展示位置枚举值
     /// - Returns: `Self`
-    @available(iOS 27.0, *)
     @discardableResult
     func preferredPlacement(_ preferredPlacement: UISheetPresentationController.Placement) -> Self {
         base.preferredPlacement = preferredPlacement

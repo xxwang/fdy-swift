@@ -130,12 +130,8 @@ public extension UITextView {
                     let fullRange = match.range(at: 0) // 完整匹配(含@ 或#)
 
                     guard keywordRange.location != NSNotFound,
-                          let keyword = nsString.substring(with: keywordRange).addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)
-                    else {
-                        continue
-                    }
-
-                    guard let url = URL(string: "\(scheme)://\(keyword)") else { continue }
+                          let keyword = nsString.substring(with: keywordRange).addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+                          let url = URL(string: "\(scheme)://\(keyword)") else { continue }
                     attributed.addAttribute(.link, value: url, range: fullRange)
                 }
             } catch {

@@ -94,12 +94,12 @@ public extension NCWrapper where Base: UISlider {
     }
 }
 
+@available(iOS 26.0, *)
 public extension NCWrapper where Base: UISlider {
     /// 滑块样式
     ///
     /// - Parameter sliderStyle: 样式枚举值
     /// - Returns: `Self`
-    @available(iOS 26.0, *)
     @discardableResult
     func sliderStyle(_ sliderStyle: UISlider.Style) -> Self {
         base.sliderStyle = sliderStyle
@@ -110,7 +110,6 @@ public extension NCWrapper where Base: UISlider {
     ///
     /// - Parameter trackConfiguration: 轨道配置,传 `nil` 用系统默认
     /// - Returns: `Self`
-    @available(iOS 26.0, *)
     @discardableResult
     func trackConfiguration(_ trackConfiguration: UISlider.TrackConfiguration?) -> Self {
         base.trackConfiguration = trackConfiguration
