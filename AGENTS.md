@@ -1,6 +1,6 @@
-# nico-swift · 工程规范（AI 开工必读）
+# nico · 工程规范（AI 开工必读）
 
-> **本文件只放 nico-swift 专属判据**。跨项目通用规范（完成判据 / 工具陷阱红线 / 注释·命名通则 / 文档分层）
+> **本文件只放 nico 专属判据**。跨项目通用规范（完成判据 / 工具陷阱红线 / 注释·命名通则 / 文档分层）
 > 在**本机用户级规则目录**（会话自动加载）与**本仓库 `CONVENTIONS.md`**（同源副本）里，此处**不重复**。
 > 体例是**判据清单**，不是教程：只写「做什么 / 怎么验 / 什么算错」，不写推导过程。
 > 详细推导、逐轮判据来源、历史批次记录属内部治理材料，**不进版本控制**。
@@ -202,12 +202,12 @@ xcrun swiftc -typecheck -target arm64-apple-ios18.0-simulator -sdk "$SDK" -swift
   - `runs-on: xcode-27` 是**硬要求**（库内 9 处 `@available(iOS 27.0, *)`），不能降。
   - `release.yml`：tag `*.*.*` → 建 Release，经 `workflow_call` 复用 `ci.yml`。
   - ⛔ **CI 不覆盖 ① / ③③' / ④ / ⑤ / ⑥**（探针不入库）⇒ 这些**一律本机跑**，且**不假装 CI 覆盖了**。
-- **查 CI 状态**：本机无 `gh` ⇒ `curl -s api.github.com/repos/xxwang/nico-swift/actions/runs`，看 `conclusion`。
+- **查 CI 状态**：本机无 `gh` ⇒ `curl -s api.github.com/repos/xxwang/nico/actions/runs`，看 `conclusion`。
 
 ## 7 · 文档落位
 
 - **通用规范**（跨项目判据）→ 本机**用户级规则目录**（自动加载）+ 本仓库 **`CONVENTIONS.md`**（同源副本）。
-- **项目规范**（本文件）→ 只放 nico-swift 专属判据；通用内容**不在此重复**。
+- **项目规范**（本文件）→ 只放 nico 专属判据；通用内容**不在此重复**。
 - **明细** → 内部治理档（不入库）：推导、历史批次、实测数据。
 - ⛔ **同一份判据不许两处并存**（必然漂移）。
 - **一次性方案 / 审计记录用完即弃**：结论并入规范后原档即可移除。

@@ -895,9 +895,9 @@ IDENTICAL**（末行 `DONE`）· ⑥ macOS 分支 **0 诊断**。
   想稳定生效只能二选一。
 - 验证脚手架（`.build/structprobe/`：8 个跨模块探针 + 1 个行为探针 app）为**本机路径，不入库**
 
-[0.4.1]: https://github.com/xxwang/nico-swift/releases/tag/0.4.1
-[0.4.0]: https://github.com/xxwang/nico-swift/releases/tag/0.4.0
-[0.3.0]: https://github.com/xxwang/nico-swift/releases/tag/0.3.0
-[0.2.1]: https://github.com/xxwang/nico-swift/releases/tag/0.2.1
-[0.2.0]: https://github.com/xxwang/nico-swift/releases/tag/0.2.0
-[0.1.0]: https://github.com/xxwang/nico-swift/releases/tag/0.1.0
+[0.4.1]: https://github.com/xxwang/nico/releases/tag/0.4.1
+[0.4.0]: https://github.com/xxwang/nico/releases/tag/0.4.0
+[0.3.0]: https://github.com/xxwang/nico/releases/tag/0.3.0
+[0.2.1]: https://github.com/xxwang/nico/releases/tag/0.2.1
+[0.2.0]: https://github.com/xxwang/nico/releases/tag/0.2.0
+[0.1.0]: https://github.com/xxwang/nico/releases/tag/0.1.0
