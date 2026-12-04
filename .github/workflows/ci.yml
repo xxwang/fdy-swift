@@ -30,7 +30,7 @@ permissions:
 
 env:
   # swiftformat 升版本会带新规则，0/289 的判据会无声漂移 ⇒ 钉死版本
-  SWIFTFORMAT_VERSION: "0.63.0"
+  SWIFTFORMAT_VERSION: "0.64.7"
 
 jobs:
   verify:
