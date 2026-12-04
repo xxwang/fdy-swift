@@ -1,6 +1,6 @@
 # Nico
 
-[![CI](https://github.com/xxwang/nico-swift/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xxwang/nico-swift/actions/workflows/ci.yml)
+[![CI](https://github.com/xxwang/nico/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xxwang/nico/actions/workflows/ci.yml)
 
 轻量级 Swift 扩展工具库。基于 `NCExtension` 协议 + `NCWrapper` 泛型命名空间，为 UIKit、Foundation、CoreGraphics、QuartzCore、MapKit、WebKit 等提供 `.nc` 链式 API 与批量工具扩展，**不污染原生类型**。
 
@@ -65,8 +65,8 @@ Swift Package Manager：
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/xxwang/nico-swift.git", branch: "main")
-// 稳定版建议按 tag 取：.package(url: "...nico-swift.git", from: "0.4.1")
+.package(url: "https://github.com/xxwang/nico.git", branch: "main")
+// 稳定版建议按 tag 取：.package(url: "...nico.git", from: "0.4.1")
 
 // Xcode: File → Add Package Dependency → 输入仓库 URL
 ```
