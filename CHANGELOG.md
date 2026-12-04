@@ -2,6 +2,16 @@
 
 本库遵循[语义化版本](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.4.1] - 2026-12-04
+
+### 修复 —— 0.4.0 的发布配套
+
+- 补齐 `0.4.0` 版本段（此前缺失导致 Release workflow 的 `changelog_section.py` 失败）。
+- 修正 4 个文件共 12 处 `indent`，使 CI ② 格式检查从 `4/289` 回到 `0/289`（此前 CI 红）。
+- 运行时行为与 0.4.0 一致；本版仅为发布配套修复。
+
+关卡：① 0 error / 3 warning · ② 0/289 · CI 全绿。
+
 ## [0.4.0] - 2026-12-04
 
 ### 破坏性 —— `Fdy` → `Nico` 整库改名
@@ -885,6 +895,7 @@ IDENTICAL**（末行 `DONE`）· ⑥ macOS 分支 **0 诊断**。
   想稳定生效只能二选一。
 - 验证脚手架（`.build/structprobe/`：8 个跨模块探针 + 1 个行为探针 app）为**本机路径，不入库**
 
+[0.4.1]: https://github.com/xxwang/nico-swift/releases/tag/0.4.1
 [0.4.0]: https://github.com/xxwang/nico-swift/releases/tag/0.4.0
 [0.3.0]: https://github.com/xxwang/nico-swift/releases/tag/0.3.0
 [0.2.1]: https://github.com/xxwang/nico-swift/releases/tag/0.2.1
