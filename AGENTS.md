@@ -11,7 +11,7 @@
 ## 0 · 项目与环境事实
 
 - **包**：SwiftPM，`tools 6.0` · `platforms: [.iOS(.v18)]` · `swiftLanguageMode(.v5)` · 单 target `Nico`。
-- **本机工具链**：Xcode 27.0 / SDK 27.0 / Swift 6.4 / swiftformat 0.63.0。
+- **本机工具链**：Xcode 27.2 / SDK 27.2 / Swift 6.4 / swiftformat 0.63.0。
 - **无 `Tests/` target** ⇒ `swift test` 不可用；验证全部靠下面的编译关卡与行为探针。
 - **`xcodebuild` 在本机沙箱内不可用**（报依赖解析失败，非代码问题）；CI 上可用。
 - 文件数 / 断言数是**时点值**（2026-09-21 基线：**289 文件 / 118 行断言**），随批次增长。

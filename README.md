@@ -1,6 +1,6 @@
 # Nico
 
-[![CI](https://github.com/xxwang/nico-swift/actions/workflows/ci.yml/badge.svg?branch=Swift6)](https://github.com/xxwang/nico-swift/actions/workflows/ci.yml)
+[![CI](https://github.com/xxwang/nico-swift/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xxwang/nico-swift/actions/workflows/ci.yml)
 
 轻量级 Swift 扩展工具库。基于 `NCExtension` 协议 + `NCWrapper` 泛型命名空间，为 UIKit、Foundation、CoreGraphics、QuartzCore、MapKit、WebKit 等提供 `.nc` 链式 API 与批量工具扩展，**不污染原生类型**。
 
@@ -57,7 +57,7 @@ var userName: String
 | `Sources/Nico/Logger` | 5 级日志 + 可插拔输出目标 |
 | `Sources/Nico/Protocols` | 本库自有协议（`NCExtension` / `NCSetupable` / `NCSkinable`…） |
 
-> `import`Nico 即引入全部功能（含 `UIKit` / `Combine`）。
+> `import Nico` 即引入全部功能（含 `UIKit` / `Combine`）。
 
 ## 安装
 
@@ -65,8 +65,8 @@ Swift Package Manager：
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/xxwang/nico-swift.git", branch: "Swift6")
-// 打 tag 发版后建议改用版本号：.package(url: "...nico-swift.git", from: "0.1.0")
+.package(url: "https://github.com/xxwang/nico-swift.git", branch: "main")
+// 稳定版建议按 tag 取：.package(url: "...nico-swift.git", from: "0.4.1")
 
 // Xcode: File → Add Package Dependency → 输入仓库 URL
 ```
@@ -312,7 +312,7 @@ let view = UIView()
 ### 类型级配置
 
 ```swift
-UITableView.nc.do { _ in /* $0 是 UIViewController.Type 元类型，用于配置静态/类属性 */ }
+UITableView.nc.do { _ in /* $0 是 UITableView.Type 元类型，用于配置静态/类属性 */ }
 ```
 
 ---
