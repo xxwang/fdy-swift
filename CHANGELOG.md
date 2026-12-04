@@ -2,6 +2,38 @@
 
 本库遵循[语义化版本](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.4.0] - 2026-12-04
+
+### 破坏性 —— `Fdy` → `Nico` 整库改名
+
+三层命名规则确立并全库落地：**`Nico`**（包名 / 模块名 / 文件夹）、**`NC`**（文件名 / 类名前缀）、
+**`nc_` · `.nc`**（属性 / 方法前缀）。`Sources/Fdy/` → `Sources/Nico/`、模块 `import Fdy` → `import Nico`、
+类型 `Fdy*` → `NC*`、成员 `fdy_` → `nc_`、全局入口 `fdyG` → `ncG`、链式入口 `.fdy` → `.nc`。
+
+- **下游迁移**：`import Fdy` → `import Nico`；所有 `Fdy*` 类型标注 → `NC*`；`fdy_` 成员 → `nc_`；`fdyG` → `ncG`。
+- **`NCExtension` conformance 仍为 32 条**，`NCWrapper` 值 / 引用双语义、唯一运算符 `NCLogLevel.<`、
+  `NCButton` 唯一热区入口、`NCFunc*` / `NCAction*` 并存、`NCControlProperty.bind` 泛型等硬契约均未变。
+- **持久化 key 采用 `Nico.AppVersion`**：旧版存于 `Fdy.AppVersion` 的数据**不再迁移**，升级后版本比较会视为首次安装。
+  这是本次唯一的运行时行为变更；接受为 breaking（不提供 fallback）。
+
+### 修复 —— 改名过程中丢失的三处已验证修复回补
+
+- **P0-1**：`NCAppearance.setupNavigationBar` / `setupTabBar` 的 `configureWith*` 前置到设值之前——
+  否则该方法会重置先写入的 `titleColor` / `titleFont` / `shadowColor` / `backgroundColor`，四个入参静默失效。
+- **P0-2**：删除 `NCQueue.executeOnce` 的 token 裁剪块（`Set` + `prefix(half)` 随机丢一半）——
+  恢复「同一 token 只执行一次」契约。
+- **P8**：`backgroundDelayed` 文档改为「`cancel()` 阻止 work 执行，但 completion 仍会触发」，与 GCD `notify` 语义一致。
+
+### 文档校准
+
+conformance 33 → 32 条、删除 `UUID` 误登记、工具入口 7 → 12、删 `dataStore` 入口、
+`NCViewBuilder` 支持 `if` / `if-else` / `for-in`、`bind(from:)` 示例补 `let cancellable`、
+补记 `NCViewFactory` 六个静态工厂、CI scheme 与文档路径统一 `Nico`。
+
+关卡：① 0 error / 3 warning · ② 0/289 · ③ 13/13 · ③' 2/2 · ④ 0 error · ⑥ 0 目标文件。
+P0 运行时探针：P0-A 5/5 断言 true（含哨兵色对照）、P0-B firstPass=520 / reexecuted=0。
+⑤ 双运行时受本机缺少 iOS 18.0 / 26.5 runtime 阻塞，未实测（改名不改运行时行为）。
+
 ## [0.3.0] - 2026-09-21
 
 ### 新增 —— `UUID` 的两个静态生成方法
@@ -853,6 +885,7 @@ IDENTICAL**（末行 `DONE`）· ⑥ macOS 分支 **0 诊断**。
   想稳定生效只能二选一。
 - 验证脚手架（`.build/structprobe/`：8 个跨模块探针 + 1 个行为探针 app）为**本机路径，不入库**
 
+[0.4.0]: https://github.com/xxwang/nico-swift/releases/tag/0.4.0
 [0.3.0]: https://github.com/xxwang/nico-swift/releases/tag/0.3.0
 [0.2.1]: https://github.com/xxwang/nico-swift/releases/tag/0.2.1
 [0.2.0]: https://github.com/xxwang/nico-swift/releases/tag/0.2.0

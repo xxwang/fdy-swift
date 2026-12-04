@@ -76,7 +76,7 @@ public extension UIScrollView {
     ///   - options: 截图配置选项
     ///   - completion: 完成回调,返回截图的 `UIImage?`
     func nc_captureFullScreenshot(options: NCScreenshotOptions = NCScreenshotOptions(),
-                                   completion: @escaping NCAction1<UIImage?>)
+                                  completion: @escaping NCAction1<UIImage?>)
     {
         assert(Thread.isMainThread, "captureFullScreenshot must be called on main thread")
 
