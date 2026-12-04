@@ -14,9 +14,9 @@ name: CI
 
 on:
   push:
-    branches: [Swift6, develop, main]
+    branches: [develop, main]
   pull_request:
-    branches: [Swift6, develop, main]
+    branches: [develop, main]
   # 供 release.yml 复用
   workflow_call:
 
