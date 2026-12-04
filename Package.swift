@@ -3,19 +3,19 @@
 import PackageDescription
 
 let package = Package(
-    name: "Fdy",
+    name: "Nico",
     platforms: [
         .iOS(.v18),
     ],
     products: [
-        .library(name: "Fdy", targets: ["Fdy"]),
+        .library(name: "Nico", targets: ["Nico"]),
     ],
     dependencies: [],
     targets: [
         .target(
-            name: "Fdy",
+            name: "Nico",
             dependencies: [],
-            path: "Sources/Fdy",
+            path: "Sources/Nico",
             swiftSettings: [
                 .swiftLanguageMode(.v5),
             ]

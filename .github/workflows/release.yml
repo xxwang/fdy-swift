@@ -1,4 +1,4 @@
-# Fdy · 发版
+# Nico · 发版
 #
 # 本库是纯 SwiftPM 源码包，没有二进制产物 —— 「部署」= 打 tag + 建 GitHub Release。
 # 消费方按 README 的 `.package(url:from:)` 取版本，Release 页就是分发入口。

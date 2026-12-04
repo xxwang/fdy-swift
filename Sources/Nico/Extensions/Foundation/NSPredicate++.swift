@@ -1,0 +1,31 @@
+import Foundation
+
+// MARK: - 方法
+public extension NSPredicate {
+    /// 返回当前谓词的逻辑非(NOT)
+    /// - Returns: 一个表示 `NOT (self)` 的复合谓词
+    func nc_not() -> NSPredicate {
+        return NSCompoundPredicate(notPredicateWithSubpredicate: self)
+    }
+
+    /// 返回当前谓词与另一个谓词的逻辑与(AND)
+    /// - Parameter other: 另一个谓词
+    /// - Returns: 一个表示 `self AND other` 的复合谓词
+    func nc_and(_ other: NSPredicate) -> NSPredicate {
+        return NSCompoundPredicate(andPredicateWithSubpredicates: [self, other])
+    }
+
+    /// 返回当前谓词与另一个谓词的逻辑或(OR)
+    /// - Parameter other: 另一个谓词
+    /// - Returns: 一个表示 `self OR other` 的复合谓词
+    func nc_or(_ other: NSPredicate) -> NSPredicate {
+        return NSCompoundPredicate(orPredicateWithSubpredicates: [self, other])
+    }
+
+    /// 返回满足当前谓词但不满足另一个谓词的结果(即 A AND NOT B)
+    /// - Parameter other: 要排除的谓词
+    /// - Returns: 一个表示 `self AND NOT other` 的复合谓词
+    func nc_excluding(_ other: NSPredicate) -> NSPredicate {
+        return self.nc_and(other.nc_not())
+    }
+}

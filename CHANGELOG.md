@@ -6,24 +6,24 @@
 
 ### 新增 —— `UUID` 的两个静态生成方法
 
-`UUID` 此前在库内**零 `fdy_` 成员**（0.2.0 删掉的实例方法 `fdy_toString()` 按决议**不恢复**），
-取字符串只能落到系统 API。新建 `Sources/Fdy/Extensions/Foundation/UUID++.swift` 补两个静态入口：
+`UUID` 此前在库内**零 `nc_` 成员**（0.2.0 删掉的实例方法 `nc_toString()` 按决议**不恢复**），
+取字符串只能落到系统 API。新建 `Sources/Nico/Extensions/Foundation/UUID++.swift` 补两个静态入口：
 
 | 方法 | 返回 |
 |---|---|
-| `UUID.fdy_string()` | 新建 UUID 的字符串形式，大写、含连字符，形如 `E621E1F8-C36C-495A-93FC-0C247A3E6E5F` |
-| `UUID.fdy_compactString()` | 同上但**已去除连字符**，形如 `E621E1F8C36C495A93FC0C247A3E6E5F` |
+| `UUID.nc_string()` | 新建 UUID 的字符串形式，大写、含连字符，形如 `E621E1F8-C36C-495A-93FC-0C247A3E6E5F` |
+| `UUID.nc_compactString()` | 同上但**已去除连字符**，形如 `E621E1F8C36C495A93FC0C247A3E6E5F` |
 
 **纯新增，非破坏性。** 两者均无参数，每次调用生成一个新的 UUID（不复用、不缓存）。
 
-- **不登记 `extension UUID: FdyExtension {}`**：库内没有任何 `.fdy` 链式成员，登记即空转（这正是 0.2.0 删它的原因）
-  ⇒ `FdyExtension` conformance **保持 32 条**，本次未动。
+- **不登记 `extension UUID: NCExtension {}`**：库内没有任何 `.nc` 链式成员，登记即空转（这正是 0.2.0 删它的原因）
+  ⇒ `NCExtension` conformance **保持 32 条**，本次未动。
 - ⛔ **`UUID(uuidString:)` 在 Darwin 上不接受无连字符的 32 位串**（实测 `UUID(uuidString: "E621E1F8C36C495A93FC0C247A3E6E5F")` 返回 `nil`）——
-  故 `fdy_compactString()` 的产物**不能**再喂回 `UUID(uuidString:)`；它的目标场景是主键 / 文件名 / 短链这类纯文本用途。
+  故 `nc_compactString()` 的产物**不能**再喂回 `UUID(uuidString:)`；它的目标场景是主键 / 文件名 / 短链这类纯文本用途。
 - 关卡：① 0 error / 3 warning（**289 文件**，原 288）· ② 0/289 · ③ 13/13 · ③' 2/2 · ④ 0 error（dylib / probe 两端）·
   ⑤ 118 行 IDENTICAL · ⑥ 0 目标文件。
-  产物级复核（`nm -gU lib/libFdy.dylib | swift-demangle`）：
-  `static (extension in Fdy):Foundation.UUID.fdy_string() -> Swift.String` 与 `…fdy_compactString() -> Swift.String`。
+  产物级复核（`nm -gU lib/libNC.dylib | swift-demangle`）：
+  `static (extension in NC):Foundation.UUID.nc_string() -> Swift.String` 与 `…nc_compactString() -> Swift.String`。
 
 ## [0.2.1] - 2026-09-21
 
@@ -68,8 +68,8 @@
 **非破坏性**（不进破坏性清单）：外部标签相同 → 调用语法不变，重载解析落到父类 `where Base: UIView` 覆盖。
 三级验证：
 
-- **编译级** —— 新增跨模块探针 `b34_tint_probe.swift`（3 个类型的 `.fdy.tintColor(_:)` + 继续链式 `.isHidden(_:)`），0 诊断
-- **产物级** —— 重建后 `libFdy.dylib` 符号表（`swift-demangle`）中 `UINavigationBar` / `UISearchBar` 的 `tintColor` 各 **0 条**，
+- **编译级** —— 新增跨模块探针 `b34_tint_probe.swift`（3 个类型的 `.nc.tintColor(_:)` + 继续链式 `.isHidden(_:)`），0 诊断
+- **产物级** —— 重建后 `libNC.dylib` 符号表（`swift-demangle`）中 `UINavigationBar` / `UISearchBar` 的 `tintColor` 各 **0 条**，
   `UIToolbar` **1 条**、母版 `UIView` **1 条** —— 证明删除确实落到产物、而非编译了旧清单
 - **行为级** —— ⑤ 判定集 **118 行 IDENTICAL**；`S93`（`UISearchBar`）的 `tint=true` 在删掉自身覆盖后**仍为真**
 
@@ -101,7 +101,7 @@
 | 项 | 量 |
 |---|---|
 | 人撰补完残余 | **15 条**（10 条补摘要 + 5 条补 tag；**纯新增 15 行 `///`、删除 0 行**、11 文件） |
-| `//` 长块（>5 行）压缩 | **3 处**：`UIBezierPath+Chain` 11→3 行 · `FdyFileDestination` 9→4 行 · `UIBackgroundConfiguration+Chain` 5→4 行；**现全库 >5 行块为 0** |
+| `//` 长块（>5 行）压缩 | **3 处**：`UIBezierPath+Chain` 11→3 行 · `NCFileDestination` 9→4 行 · `UIBackgroundConfiguration+Chain` 5→4 行；**现全库 >5 行块为 0** |
 | 历史叙述清除 | **3 处**（`String+SandboxPath` / `UIView++` / `String+Splitting`）—— 都是「讲注释自己曾写错」的段落 |
 
 ⚠️ **订正**：§二 原列 11 条中有 **1 条是解析器误报**（`UIToolbarAppearance+Chain.doneButtonAppearance`
@@ -112,16 +112,16 @@
 
 | # | 项 | 状态 |
 |---|---|---|
-| 1 | `FdyLocationPermissionType` 别名删除（纯等价、零增益） | **已落地** |
-| 2 | `FdyTuple2…5` · `FdyAction3…5` · `FdyFunc3…5` | **已复原、不删** —— 前批「零内部引用 ⇒ 可删」的判据已作废（公开库的成员就是产品） |
+| 1 | `NCLocationPermissionType` 别名删除（纯等价、零增益） | **已落地** |
+| 2 | `NCTuple2…5` · `NCAction3…5` · `NCFunc3…5` | **已复原、不删** —— 前批「零内部引用 ⇒ 可删」的判据已作废（公开库的成员就是产品） |
 | 3 | `UISwitch.title(_:)` | **库内本就不存在**（属批次缺口候选），按决议**不新增**（仅 Catalyst Mac idiom 支持，真 iOS 上抛异常） |
-| 4 | `UUID++.swift` 删除 → `UUID: FdyExtension` 登记消失，conformance 由 33 条变 32 条 | **已落地**（维护者确认属有意改动） |
+| 4 | `UUID++.swift` 删除 → `UUID: NCExtension` 登记消失，conformance 由 33 条变 32 条 | **已落地**（维护者确认属有意改动） |
 | 5 | `String+Pasteboard.swift` 收窄为 iOS-only：移除 `os(macOS)` / `NSPasteboard` 分支 | **已落地**（维护者确认属有意改动） |
-| 6 | `String` 的 `[fdy_range: NSRange]` 改名 **`[fdy_nsRange: NSRange]`** —— 原与 Character 版共用 `fdy_range` 标签，调用方读代码看不出是 UTF-16 口径。改后 `fdy_range` 单一含义 = `Character` 序号，与 `fdy_toNSRange` / `fdy_nsRanges` / `fdy_fullNSRange` 等 NS 系命名对齐 | **已落地** |
+| 6 | `String` 的 `[nc_range: NSRange]` 改名 **`[nc_nsRange: NSRange]`** —— 原与 Character 版共用 `nc_range` 标签，调用方读代码看不出是 UTF-16 口径。改后 `nc_range` 单一含义 = `Character` 序号，与 `nc_toNSRange` / `nc_nsRanges` / `nc_fullNSRange` 等 NS 系命名对齐 | **已落地** |
 
 > 4、5 均为**维护者确认的有意改动**（非本批引入），已随 `0.2.0` 一并发布 —— 按「维持现状」分支处理，进本清单。
 > 6 是**可读性驱动**的破坏性改名（原写法语法上仍靠参数类型区分，并非 bug）—— 回滚办法：
-> `git checkout HEAD -- Sources/Fdy/Extensions/Stdlib/String/String+Subscript.swift`，并还原探针
+> `git checkout HEAD -- Sources/Nico/Extensions/Stdlib/String/String+Subscript.swift`，并还原探针
 > `subscript_probe.swift` / `String+Range.swift` 的口径注释。
 
 ### 注释 —— 全库按 Xcode 标准格式重建（`- Parameter` / `- Returns` / `- Throws`）
@@ -153,7 +153,7 @@
 | `当前实例(支持链式调用)` / `当前实例` 等旧文案 → `` `Self` `` | **32** |
 | 补 `- Returns:`（文本取自重写前版本，或 `-> Self` 的既有同文案） | **8** |
 
-**「外部标签当形参名」是真缺陷**：`func fdy_showStoreProduct(for appId:, from viewController:)`
+**「外部标签当形参名」是真缺陷**：`func nc_showStoreProduct(for appId:, from viewController:)`
 的注释写成 `- from: …` —— DocC 读到的是「有个叫 `for` 的参数不存在，而 `viewController` 没有文档」。
 逐条改名如 `then→completion` · `on→queue` · `execute→work` · `to→value/scale/angle/bounds` ·
 `with→padding` · `by→transform`。
@@ -196,60 +196,60 @@ DocC 读到的是「有个叫 `for` 的参数不存在，而 `range` 没有文�
 |---|---|---|
 | `UITableView` 复用 | 3 | `T()` 裸 cell |
 | `UICollectionView` 复用 | 2 | `T()` 裸 cell |
-| `Timer.fdy_countdown` | 1 | `Timer()`（`isValid == false`；`RunLoop.main.add` 它会**段错误**） |
-| `FdyLoadable.fdy_loadView` / `fdy_loadViewController` | 3 | `Self(frame: .zero)` / `Self()` |
-| `UILabel.fdy_blend` | 1 | 空属性串 |
-| `Character.fdy_random` | 1 | `"a"` |
-| `UIApplication.fdy_call` | 1 | `completion?(false)` |
+| `Timer.nc_countdown` | 1 | `Timer()`（`isValid == false`；`RunLoop.main.add` 它会**段错误**） |
+| `NCLoadable.nc_loadView` / `nc_loadViewController` | 3 | `Self(frame: .zero)` / `Self()` |
+| `UILabel.nc_blend` | 1 | 空属性串 |
+| `Character.nc_random` | 1 | `"a"` |
+| `UIApplication.nc_call` | 1 | `completion?(false)` |
 | `UIView+Effects`（`badgeLabel` / `.spring` 分支） | 2 | `return` / 无 |
 | `CAGradientLayer` 空 `colors`（此前已改） | 1 | 未配置图层 |
 
-**保留 `assertionFailure`（2 处）**：`Dictionary.fdy_toJSONData`（返回 `nil`，调用方判空即可）、
-`MKMapView.fdy_dequeueReusableAnnotationView`（返回功能完整的新 view，降级可用）。
+**保留 `assertionFailure`（2 处）**：`Dictionary.nc_toJSONData`（返回 `nil`，调用方判空即可）、
+`MKMapView.nc_dequeueReusableAnnotationView`（返回功能完整的新 view，降级可用）。
 
 **行为影响**：调用方编程错误（未注册 / 类型不符 / 参数非法）在 **Release 下也会中止**，
 不再静默返回假对象。正常路径经端到端实测（`-O`，iOS 18.0 与 26.5）**逐字节一致**。
 分类依据与实测数据见内部治理方案 §8.19。
 
-### 破坏性变更 —— 类型转换方法统一为 `fdy_toXXX`
+### 破坏性变更 —— 类型转换方法统一为 `nc_toXXX`
 
-类型转换方法的命名原先混着 **4 套**（裸大驼峰 `fdy_Decimal()`、裸小写 `fdy_date()`、`to` 前缀、`as` 前缀），
-现统一为 **`fdy_to` + 返回类型原名**，**类型前缀一律保留**（`UI` / `NS` / `CG` / `CA`）。
+类型转换方法的命名原先混着 **4 套**（裸大驼峰 `nc_Decimal()`、裸小写 `nc_date()`、`to` 前缀、`as` 前缀），
+现统一为 **`nc_to` + 返回类型原名**，**类型前缀一律保留**（`UI` / `NS` / `CG` / `CA`）。
 
 规模：**60 处定义 / 30 个唯一旧名 / 31 个唯一新名**。完整对照表见下，决策依据见内部改造方案。
 
 | 旧名 | 新名 |
 |---|---|
-| `fdy_bool` / `fdy_Int` / `fdy_Float` / `fdy_Double` | `fdy_toBool` / `fdy_toInt` / `fdy_toFloat` / `fdy_toDouble` |
-| `fdy_String` | `fdy_toString` |
-| `fdy_Character` / `fdy_Characters` | `fdy_toCharacter` / `fdy_toCharacters` |
-| `fdy_NSNumber` / `fdy_NSDecimalNumber` / `fdy_Decimal` | `fdy_toNSNumber` / `fdy_toNSDecimalNumber` / `fdy_toDecimal` |
-| `fdy_CGPoint` / `fdy_CGSize` | `fdy_toCGPoint` / `fdy_toCGSize` |
-| `fdy_date` | `fdy_toDate` |
-| `fdy_URL` / `fdy_URLRequest` / `fdy_NotificationName` / `fdy_NSString` | `fdy_toURL` / `fdy_toURLRequest` / `fdy_toNotificationName` / `fdy_toNSString` |
-| `fdy_NSAttributedString` / `fdy_NSMutableAttributedString` | `fdy_toNSAttributedString` / `fdy_toNSMutableAttributedString` |
-| `fdy_nsRange` / `fdy_range` | `fdy_toNSRange` / `fdy_toRange` |
-| `fdy_UIImage` / `fdy_UIColor` | `fdy_toUIImage` / `fdy_toUIColor` |
-| `fdy_CGPath` / `fdy_CGMutablePath` | `fdy_toCGPath` / `fdy_toCGMutablePath` |
-| `fdy_cACornerMask` / `fdy_UIRectCorner` | `fdy_toCACornerMask` / `fdy_toUIRectCorner` |
-| `fdy_asCurrency` | `fdy_toCurrencyString` |
+| `nc_bool` / `nc_Int` / `nc_Float` / `nc_Double` | `nc_toBool` / `nc_toInt` / `nc_toFloat` / `nc_toDouble` |
+| `nc_String` | `nc_toString` |
+| `nc_Character` / `nc_Characters` | `nc_toCharacter` / `nc_toCharacters` |
+| `nc_NSNumber` / `nc_NSDecimalNumber` / `nc_Decimal` | `nc_toNSNumber` / `nc_toNSDecimalNumber` / `nc_toDecimal` |
+| `nc_CGPoint` / `nc_CGSize` | `nc_toCGPoint` / `nc_toCGSize` |
+| `nc_date` | `nc_toDate` |
+| `nc_URL` / `nc_URLRequest` / `nc_NotificationName` / `nc_NSString` | `nc_toURL` / `nc_toURLRequest` / `nc_toNotificationName` / `nc_toNSString` |
+| `nc_NSAttributedString` / `nc_NSMutableAttributedString` | `nc_toNSAttributedString` / `nc_toNSMutableAttributedString` |
+| `nc_nsRange` / `nc_range` | `nc_toNSRange` / `nc_toRange` |
+| `nc_UIImage` / `nc_UIColor` | `nc_toUIImage` / `nc_toUIColor` |
+| `nc_CGPath` / `nc_CGMutablePath` | `nc_toCGPath` / `nc_toCGMutablePath` |
+| `nc_cACornerMask` / `nc_UIRectCorner` | `nc_toCACornerMask` / `nc_toUIRectCorner` |
+| `nc_asCurrency` | `nc_toCurrencyString` |
 
 **两个旧名同时映射到两个新名**（按接收者区分，不能全库替换）：
 
 | 旧名 | 接收者 | 新名 |
 |---|---|---|
-| `fdy_Data` | `String` | `fdy_toData`（UTF-8 编码） |
-| `fdy_Data` | `Array` / `Dictionary` | `fdy_toJSONData`（`JSONSerialization` 产物） |
-| `fdy_string` | `Data` / `Date` | `fdy_toString` |
-| `fdy_string` | `Encodable` | `fdy_toJSONString`（`JSONEncoder` 产物） |
+| `nc_Data` | `String` | `nc_toData`（UTF-8 编码） |
+| `nc_Data` | `Array` / `Dictionary` | `nc_toJSONData`（`JSONSerialization` 产物） |
+| `nc_string` | `Data` / `Date` | `nc_toString` |
+| `nc_string` | `Encodable` | `nc_toJSONString`（`JSONEncoder` 产物） |
 
 **下列同名成员刻意不改**（与改名族同名异义，行为未变）：
 
-- `Date.fdy_date(from:)` / `Date.fdy_string(from:format:)` —— static 时间戳**解析**工厂；
-- `String.fdy_Character(at:)` —— **截取**，返回 `String`（不是 `Character`）；
-- `NSNumber.fdy_Decimal(groupingSeparator:…)` —— **格式化**，返回 `String?`；
-- `BinaryInteger.fdy_range(from:)` / `(to:)` —— 区间**构造**；
-- 下标标签 `fdy_range` / `fdy_slice` 不受影响（不是方法名）。
+- `Date.nc_date(from:)` / `Date.nc_string(from:format:)` —— static 时间戳**解析**工厂；
+- `String.nc_Character(at:)` —— **截取**，返回 `String`（不是 `Character`）；
+- `NSNumber.nc_Decimal(groupingSeparator:…)` —— **格式化**，返回 `String?`；
+- `BinaryInteger.nc_range(from:)` / `(to:)` —— 区间**构造**；
+- 下标标签 `nc_range` / `nc_slice` 不受影响（不是方法名）。
 
 本版**不提供** `@available(*, deprecated, renamed:)` 别名 —— 与 0.1.0 已声明的
 「不提供渐进迁移路径」策略一致。下文 0.1.0 段中出现的类型转换旧名，以本段对照表为准。
@@ -272,9 +272,9 @@ DocC 读到的是「有个叫 `for` 的参数不存在，而 `range` 没有文�
 `textProperties.font` → `textFont(_:)`、`imageProperties.tintColor` → `imageTintColor(_:)`、
 `buttonProperties.role` → `buttonRole(_:)`、`shadowProperties.radius` → `shadowRadius(_:)`。
 
-**新增 3 条 `FdyExtension` conformance（29 → 32 条）**：`UIBackgroundConfiguration` /
+**新增 3 条 `NCExtension` conformance（29 → 32 条）**：`UIBackgroundConfiguration` /
 `UIListContentConfiguration` / `UIContentUnavailableConfiguration` —— 三者 Swift 侧均为 **struct**，
-不继承 `NSObject` 那条；**漏登记时不会编译失败**，只表现为 `.fdy` 不可达。
+不继承 `NSObject` 那条；**漏登记时不会编译失败**，只表现为 `.nc` 不可达。
 
 **实测纠正（推翻本库文档既有结论）**：`UIBackgroundConfiguration.shadowProperties` 的 ObjC 头文件标注为
 `readonly`，**但同一 SDK 的 Swift 接口是 `{ get set }`**，`configuration.shadowProperties.radius = 4`
@@ -297,48 +297,48 @@ DocC 读到的是「有个叫 `for` 的参数不存在，而 `range` 没有文�
 
 | 方法 | 旧行为 | 新行为 |
 |---|---|---|
-| `fdy_add(_:)` / `fdy_subtract(_:)` / `fdy_multiply(_:)` | 任一操作数非法时**抛 `NSDecimalNumberOverflowException` 终止进程** | 返回 `nil` |
-| `fdy_divide(_:)` | 除数为 `0` 时静默返回 `self` | 返回 `nil` |
+| `nc_add(_:)` / `nc_subtract(_:)` / `nc_multiply(_:)` | 任一操作数非法时**抛 `NSDecimalNumberOverflowException` 终止进程** | 返回 `nil` |
+| `nc_divide(_:)` | 除数为 `0` 时静默返回 `self` | 返回 `nil` |
 
 「非法输入」= `nil`、空串、或不是合法十进制数字的字符串。旧实现把 `nil` 当空串，
 `NSDecimalNumber(string: "")` 得到 `NaN`，随后 `decimalNumberByAdding:withBehavior:` 抛 ObjC 异常 ——
 **Swift 的 `try` 捕不住，进程直接终止**。实测五条路径（`add(nil)` / `add("")` / `add("abc")` /
-`subtract(nil)` / `multiply(nil)`）全部崩溃；只有 `fdy_divide` 因原本就有 guard 而幸存。
+`subtract(nil)` / `multiply(nil)`）全部崩溃；只有 `nc_divide` 因原本就有 guard 而幸存。
 
-### 破坏性变更 —— `fdy_urlEncoded()` 收紧字符集
+### 破坏性变更 —— `nc_urlEncoded()` 收紧字符集
 
 从 `.urlQueryAllowed` 中额外剔除 `&` `=` `+` `?` `#`。旧实现下 `"a&b=c+d?e"` **一个字符都不被编码**，
 若把它拼进 `?q=...` 作为参数值，值里的 `&` 会被对端解析成新参数 —— **参数注入**。
 
 ### 修复 —— 静默失效与实测缺陷
 
-- **`fdy_isValidNickname` 此前恒返回 `false`**：正则写成了原始字符串里的 `\u{4e00}`，
+- **`nc_isValidNickname` 此前恒返回 `false`**：正则写成了原始字符串里的 `\u{4e00}`，
   ICU 不认带花括号的 `\u{...}`，编译失败后走「无效正则视为不匹配」的兜底 ——
   连纯 ASCII 的 `"a_b"` 都被拒。现改用 `allSatisfy`，不再依赖正则。
-- **`fdy_isValidUsername` 此前放行 emoji**：判据里的「首个标量 ≥ 0x4E00」把 `🎉` / `Привет` / `あ`
+- **`nc_isValidUsername` 此前放行 emoji**：判据里的「首个标量 ≥ 0x4E00」把 `🎉` / `Привет` / `あ`
   一并放行（汉字本就 `isLetter == true`，该条件多余且有害）。已删除。
-- **`fdy_toNSNumber()` 丢精度**：旧实现绕道 `Double`，`"1234567890123456789"` 读回
+- **`nc_toNSNumber()` 丢精度**：旧实现绕道 `Double`，`"1234567890123456789"` 读回
   `1.234567890123457e+18`。现改为整数走 `Int64`、其余走 `Decimal`。
-- **`fdy_removeNewlines()` 漏 `\r`**：只删 `\n`，Windows 换行只删一半。现覆盖 `.newlines` 全集。
-- **`fdy_removeSpaces()` 漏全角空格**：只删 ASCII 空格。现覆盖 `.whitespaces` 全集。
-- **`fdy_hidingSensitiveContent(in:)` 的默认遮蔽串混进一个反引号**（U+0060），
+- **`nc_removeNewlines()` 漏 `\r`**：只删 `\n`，Windows 换行只删一半。现覆盖 `.newlines` 全集。
+- **`nc_removeSpaces()` 漏全角空格**：只删 ASCII 空格。现覆盖 `.whitespaces` 全集。
+- **`nc_hidingSensitiveContent(in:)` 的默认遮蔽串混进一个反引号**（U+0060），
   输出成了 `138` + 两个星号 + 反引号 + `5678`。现订正为两个星号。
-- **`Character.fdy_isEmoji` 把 ASCII 数字与 `#` `*` 判成 emoji**：`properties.isEmoji` 对这几个字符
-  返回 `true`（它们可以是 keycap emoji 的基字符），连带让 `String.fdy_containsEmoji` 系列失真。
+- **`Character.nc_isEmoji` 把 ASCII 数字与 `#` `*` 判成 emoji**：`properties.isEmoji` 对这几个字符
+  返回 `true`（它们可以是 keycap emoji 的基字符），连带让 `String.nc_containsEmoji` 系列失真。
   现排除 ASCII（码点 ≤ 0x7F）。
-- **`fdy_isValidURL` 判定过宽**：`"hello world"` / `"not a url"` / `"://x"` 此前全为 `true`，
+- **`nc_isValidURL` 判定过宽**：`"hello world"` / `"not a url"` / `"://x"` 此前全为 `true`，
   现额外要求「有 scheme」。
-- **`fdy_copyToPasteboard()` 的 macOS 分支是死代码**：缺 `import AppKit`，且写的是
-  `NSPasteboard.general.setString(base, ...)` —— `base` 是 `FdyWrapper` 的属性名，抄串了。
+- **`nc_copyToPasteboard()` 的 macOS 分支是死代码**：缺 `import AppKit`，且写的是
+  `NSPasteboard.general.setString(base, ...)` —— `base` 是 `NCWrapper` 的属性名，抄串了。
   本包 `platforms` 只声明 iOS，该分支**从未被编译器看过**，故两道 iOS 关卡都抓不到它。
   （本批为此新增第 ⑥ 道验证关卡：macOS 分支 typecheck。）
 
 ### 新增
 
-- `String.fdy_toDouble()` / `fdy_toFloat()` —— 此前只有 `fdy_toInt()`，缺浮点版
-- `String.fdy_snakeCase` —— 与 `fdy_camelCase` 互为反向（连续大写缩写整体识别为一个词）
-- `String.fdy_firstMatch(pattern:options:)` —— 补齐正则家族（此前只有 `isMatch` / `captures` / `matchRanges`）
-- `UIView.fdy_right` / `fdy_bottom` —— frame 代数此前只有 `left` / `top` / `width` / `height`，缺这两个
+- `String.nc_toDouble()` / `nc_toFloat()` —— 此前只有 `nc_toInt()`，缺浮点版
+- `String.nc_snakeCase` —— 与 `nc_camelCase` 互为反向（连续大写缩写整体识别为一个词）
+- `String.nc_firstMatch(pattern:options:)` —— 补齐正则家族（此前只有 `isMatch` / `captures` / `matchRanges`）
+- `UIView.nc_right` / `nc_bottom` —— frame 代数此前只有 `left` / `top` / `width` / `height`，缺这两个
 
 ### 验证
 
@@ -392,14 +392,14 @@ DocC 读到的是「有个叫 `for` 的参数不存在，而 `range` 没有文�
 七道关卡全部通过；跨模块正向探针 7 → **8**（新增 `string_probe`）；
 双运行时判定集 55 → **61 行** IDENTICAL（新增 `S44`–`S49`）。
 
-### 破坏性变更 —— `fdy_findTopViewController(from:depth:)` 并入 `fdy_topViewController`
+### 破坏性变更 —— `nc_findTopViewController(from:depth:)` 并入 `nc_topViewController`
 
-`UIWindow` 原先暴露**两个**入口：属性 `fdy_topViewController`，以及「带 `depth` 的公开递归方法」
-`fdy_findTopViewController(from:depth:)`。现合并为**单个属性**，实现改为**无层级上限的迭代**。
+`UIWindow` 原先暴露**两个**入口：属性 `nc_topViewController`，以及「带 `depth` 的公开递归方法」
+`nc_findTopViewController(from:depth:)`。现合并为**单个属性**，实现改为**无层级上限的迭代**。
 
-- **删除** `UIWindow.fdy_findTopViewController(from:depth:)`（库内唯一调用点是属性自身，已随之改写；
-  **宿主若直接引用过该方法需改成 `UIWindow.fdy_topViewController`**）
-- `fdy_topViewController` 的**签名与语义不变**，既有调用点（如 `UIAlertController+Chain.swift`）无需改动
+- **删除** `UIWindow.nc_findTopViewController(from:depth:)`（库内唯一调用点是属性自身，已随之改写；
+  **宿主若直接引用过该方法需改成 `UIWindow.nc_topViewController`**）
+- `nc_topViewController` 的**签名与语义不变**，既有调用点（如 `UIAlertController+Chain.swift`）无需改动
 
 顺带修掉一处**静默错误**：原 `depth < 10` 保护在超深层级时不返回 `nil`，而是
 **返回中途的某个控制器** —— 把结构异常伪装成一个看起来正常的结果。新实现不设上限：
@@ -409,7 +409,7 @@ DocC 读到的是「有个叫 `for` 的参数不存在，而 `range` 没有文�
 验证：`S57`–`S60` 覆盖四条分支（含深度 12 的 tab/nav 交替嵌套）；`S58` 附**反证** ——
 同层级下旧实现复刻**取不到**最内层（`legacyReachesInner=false`），证明该断言确实能区分新旧。
 
-### 验证（第 5 轮 —— `fdy_topViewController` 合并）
+### 验证（第 5 轮 —— `nc_topViewController` 合并）
 
 | 关卡 | 结果 |
 |---|---|
@@ -420,34 +420,34 @@ DocC 读到的是「有个叫 `for` 的参数不存在，而 `range` 没有文�
 | ⑤ 双运行时行为探针 iOS 18.0 / 26.5 | **72 行逐行一致**（68 → 72），`S57`–`S60` 逐条核真值全为期望值 |
 | ⑥ macOS 分支 typecheck | **0 诊断** |
 
-### 新增 —— 视图配置工厂（`Common/FdyViewFactory.swift`，6 个方法）
+### 新增 —— 视图配置工厂（`Common/NCViewFactory.swift`，6 个方法）
 
 在既有三层之上补出**第二层「带默认值的配置工厂」**：
 
 | 层 | 文件 | 职责 |
 |---|---|---|
-| 裸工厂 | `Common/FdyFactory.swift` | `UIView.view()` / `UILabel.label()` …… 只保证「造得出来」，零配置 |
-| **配置工厂** | `Common/FdyViewFactory.swift` | `UIView.fdy_makeView(backgroundColor:cornerRadius:…)` …… **一次给全常用参数** |
-| 声明式 | `Common/FdyViewBuilder.swift` | 声明式子视图，管「父子关系」 |
+| 裸工厂 | `Common/NCFactory.swift` | `UIView.view()` / `UILabel.label()` …… 只保证「造得出来」，零配置 |
+| **配置工厂** | `Common/NCViewFactory.swift` | `UIView.nc_makeView(backgroundColor:cornerRadius:…)` …… **一次给全常用参数** |
+| 声明式 | `Common/NCViewBuilder.swift` | 声明式子视图，管「父子关系」 |
 
 | 方法 | 参数 |
 |---|---|
-| `UIView.fdy_makeView` | `backgroundColor` / `cornerRadius` / `maskedCorners` / `cornerCurve` |
-| `UILabel.fdy_makeLabel` | `text` / `textColor` / `font` / `textAlignment` / `numberOfLines` / `lineBreakMode` / `scalesWithContentSizeCategory` |
-| `UIButton.fdy_makeButton` | `title` / `titleColor` / `font` / `image` / `imagePlacement` / `imagePadding` / `backgroundColor` / `cornerRadius` / `contentInsets` |
-| `UIImageView.fdy_makeImageView` | `image` / `contentMode` / `tintColor` / `backgroundColor` / `cornerRadius` / `maskedCorners` |
-| `UITextView.fdy_makeTextView` | `text` / `textColor` / `font` / `isEditable` / `isSelectable` / `backgroundColor` / `cornerRadius` / `maskedCorners` |
-| `UITextField.fdy_makeTextField` | `placeholder` / `placeholderTextColor` / `text` / `textColor` / `font` / `backgroundColor` / `cornerRadius` / `maskedCorners` / `leftPadding` |
+| `UIView.nc_makeView` | `backgroundColor` / `cornerRadius` / `maskedCorners` / `cornerCurve` |
+| `UILabel.nc_makeLabel` | `text` / `textColor` / `font` / `textAlignment` / `numberOfLines` / `lineBreakMode` / `scalesWithContentSizeCategory` |
+| `UIButton.nc_makeButton` | `title` / `titleColor` / `font` / `image` / `imagePlacement` / `imagePadding` / `backgroundColor` / `cornerRadius` / `contentInsets` |
+| `UIImageView.nc_makeImageView` | `image` / `contentMode` / `tintColor` / `backgroundColor` / `cornerRadius` / `maskedCorners` |
+| `UITextView.nc_makeTextView` | `text` / `textColor` / `font` / `isEditable` / `isSelectable` / `backgroundColor` / `cornerRadius` / `maskedCorners` |
+| `UITextField.nc_makeTextField` | `placeholder` / `placeholderTextColor` / `text` / `textColor` / `font` / `backgroundColor` / `cornerRadius` / `maskedCorners` / `leftPadding` |
 
 四条纪律：
 
-1. **一律转发既有入口**（`UIView.view()` / `UIButton.plain()` / `UITextView.textView()` / `UILabel(fdy_text:)` ……），
+1. **一律转发既有入口**（`UIView.view()` / `UIButton.plain()` / `UITextView.textView()` / `UILabel(nc_text:)` ……），
    不裸调 `UIView()` —— 裸工厂里已经带了默认配置（如 `UITextView.textView()` 关掉了两条滚动指示器）。
 2. **圆角三件套成组**：`cornerRadius` + `maskedCorners` + `masksToBounds(true)` 三者**互不联动**（实测），
    缺任一项圆角都画不出来。调用方只写 `cornerRadius:` 即可。
 3. **默认值取系统语义量**（`.label` / `.systemBackground` / `.placeholderText` ……），**不内置任何产品色** ——
    否则深色模式失效。产品预设请在使用方再包一层。
-4. **返回基类而非 `Self`**，理由同 `FdyFactory.swift` 文件头。
+4. **返回基类而非 `Self`**，理由同 `NCFactory.swift` 文件头。
 
 「传 `nil` / `0` 即不覆盖」的项（`imagePadding` / `contentInsets` / `tintColor` / `text` / `leftPadding`）
 在工厂内做了**条件调用**：`leftPadding(0)` 会占掉 `leftView`、`tintColor(nil)` 会退回系统查找，
@@ -493,7 +493,7 @@ DocC 读到的是「有个叫 `for` 的参数不存在，而 `range` 没有文�
 | `UISearchController+Chain.swift` | 4 | |
 | `UICollectionViewListCell+Chain.swift` | 4 | |
 | `UIColorWell+Chain.swift` | 3 | |
-| `UIListSeparatorConfiguration+Chain.swift` | 7 | **struct** → 补登记 `FdyExtension` conformance |
+| `UIListSeparatorConfiguration+Chain.swift` | 7 | **struct** → 补登记 `NCExtension` conformance |
 
 **本批首次以「编译器裁决」定候选范围**（`_ = X.self` 判可否解析、`_ = X.self as AnyObject.Type` 判 class/struct），
 把前几批靠人工读头文件的两类风险一次性钉死。完整口径与踩坑清单见内部治理方案 §8.14。
@@ -524,7 +524,7 @@ DocC 读到的是「有个叫 `for` 的参数不存在，而 `range` 没有文�
 - `UISearchBar.isLookToDictateEnabled` —— iOS 上是 **silent no-op**（首发平台 visionOS，写 `true` 读回恒 `false`）。
 
 > ⚠️ **`UISwitch.title` —— 已定论（2026-09-21 订正）**：原记「**当前保留在库内且未加保护**，是否删除待拍板」**有误** ——
-  实核 `Sources/Fdy/Chain/UIKit/UISwitch+Chain.swift` 仅 7 个成员（`isOn` / `onTintColor` / `thumbTintColor` /
+  实核 `Sources/Nico/Chain/UIKit/UISwitch+Chain.swift` 仅 7 个成员（`isOn` / `onTintColor` / `thumbTintColor` /
   `toggle` / `onImage` / `offImage` / `preferredStyle`），**无 `title`**；全库 `UISwitch` + `title` **零命中**。
   该成员属**批次缺口候选**：头文件标 `API_AVAILABLE(ios(14.0))`，但文档写明「仅 Catalyst Mac idiom 支持」，
   iOS 上调用 `setTitle:` 会抛 `_UICatalystUnsupportedMacIdiomBehavior` ⇒ **按决议不新增**（见本段破坏性清单表格第 3 项）。
@@ -536,7 +536,7 @@ DocC 读到的是「有个叫 `for` 的参数不存在，而 `range` 没有文�
 
 **收尾巡检中另揪出的既有文档漂移（非本批引入，一并订正）**：
 
-- **`FdyExtension` conformance 总量 32 → 33**：第 5 批已新增 `UIListSeparatorConfiguration`（Swift 原生 struct，
+- **`NCExtension` conformance 总量 32 → 33**：第 5 批已新增 `UIListSeparatorConfiguration`（Swift 原生 struct，
   必须显式登记），而 `README.md`（4 处）与内部项目约定、脚手架指引
   仍写 32。**本批未新增任何登记**（34 个类型全是 class，靠 `NSObject` 继承），此处只订正计数。
   第 33 条的可达性判据在 `batch5_probe.swift`，`conformance_probe.swift` 仍覆盖 32 条。
@@ -587,7 +587,7 @@ DocC 读到的是「有个叫 `for` 的参数不存在，而 `range` 没有文�
 
 ### 修复 —— 消除全库唯一的真强制解包（链式补全第 8 批）
 
-`DateFormatter.init(fdy_format:locale:timeZone:)` 的默认时区原为 `TimeZone(secondsFromGMT: 0)!`。
+`DateFormatter.init(nc_format:locale:timeZone:)` 的默认时区原为 `TimeZone(secondsFromGMT: 0)!`。
 该值域对 0 偏移**恒非 nil**（GMT 一定存在），属「实测安全但可消除」，现改为 `.gmt`
 —— 已实测在库最低支持的 **iOS 18** 上可用（探针 0 诊断）。**全库真强制解包数：1 → 0。**
 
@@ -601,7 +601,7 @@ DocC 读到的是「有个叫 `for` 的参数不存在，而 `range` 没有文�
 仅存的 2 条后缀 `!` 命中是 `responds(to aSelector: Selector!)` 这类 **ObjC 系统签名**，override 必须照抄。
 
 **判为非缺陷 10 类**（逐类给判据）：45 处索引/边界风险**全部已有 guard** · 57 处 `static var`
-多为只读计算属性 · `FdyQueue: @unchecked Sendable` 由 `NSLock` 正确保护 · 28 处 `DispatchQueue.main`
+多为只读计算属性 · `NCQueue: @unchecked Sendable` 由 `NSLock` 正确保护 · 28 处 `DispatchQueue.main`
 回调切主线程 · 2 处通知 token 配对完整（`stop()` + `deinit` 双兜底）· 26 处 `try?` 是库的既定契约 …
 
 **反证证伪了一个假设**：3 处 `assert(Thread.isMainThread)` **并非**冗余 —— 反证探针实测，
@@ -611,11 +611,11 @@ DocC 读到的是「有个叫 `for` 的参数不存在，而 `range` 没有文�
 
 **抓到 3 个真缺陷（待拍板修复，本批只出结论）**：
 
-1. `CLGeocoder.fdy_activeGeocoders` —— 多余的全局 `Set`：保活（闭包已强捕获实例）与防复用
+1. `CLGeocoder.nc_activeGeocoders` —— 多余的全局 `Set`：保活（闭包已强捕获实例）与防复用
    （每次新建实例）两条理由均不成立，反而引入**无锁数据竞争**与**回调不触发时的永久残留**
-2. `CAGradientLayer.init(fdy_frame:colors:...)` —— 空色数组时 `assertionFailure` + `return`，
+2. `CAGradientLayer.init(nc_frame:colors:...)` —— 空色数组时 `assertionFailure` + `return`，
    Release 下返回一个 `frame == .zero`、**无颜色无配置**的图层，**静默失效**
-3. `FdyFileDestination.rotateLogFile` —— 轮转后 `FileHandle(forWritingAtPath:)` 失败时无 `else`
+3. `NCFileDestination.rotateLogFile` —— 轮转后 `FileHandle(forWritingAtPath:)` 失败时无 `else`
    分支，保留**已关闭的** handle → 下次写入抛 `NSFileHandleOperationException` **崩进程**
 
 > **订正（2026-09-20，第十八轮）**：以上 3 处**已全部修复**，明细见下节「修复 —— 第 8 批 3 个真缺陷
@@ -633,16 +633,16 @@ DocC 读到的是「有个叫 `for` 的参数不存在，而 `range` 没有文�
 
 三处**签名不变、正常路径行为逐字节一致**（端到端实测）。
 
-1. **`CAGradientLayer.init(fdy_frame:colors:...)` 空色数组** —— `assertionFailure` → `precondition`。
+1. **`CAGradientLayer.init(nc_frame:colors:...)` 空色数组** —— `assertionFailure` → `precondition`。
    实测（`-O`，即 Xcode Release 默认）改前**静默**返回 `frame == .zero` / `colors == nil` 的图层，
    调用方无从察觉；改后 `-Onone` 与 `-O` **两档都 trap**。
-2. **`CLGeocoder` 的 `private static var fdy_activeGeocoders`** —— 删除。实测「闭包体引用即强捕获」
+2. **`CLGeocoder` 的 `private static var nc_activeGeocoders`** —— 删除。实测「闭包体引用即强捕获」
    成立，该 `Set` 不参与保活；而它引入无锁跨线程读写（`insert` 在调用线程 / `remove` 在系统
    回调线程）与回调不触发时的无限增长。`private` 属性，删除不动 API。
-3. **`FdyFileDestination.rotateLogFile`** —— 把 `closeFile()` 从轮转开头移到「成功换上新句柄」之后。
+3. **`NCFileDestination.rotateLogFile`** —— 把 `closeFile()` 从轮转开头移到「成功换上新句柄」之后。
    实测已关闭的 `FileHandle` **写入与 `synchronizeFile()` 均抛 `NSFileHandleOperationException`
    终止进程**（故 `log()` / `flush()` / `teardown()` 三条公开路径都会崩）。端到端对照（旧实现取
-   `git HEAD`）：改前「重开失败后继续写日志」**崩**（栈顶正是 `FdyFileDestination.log(context:)`），
+   `git HEAD`）：改前「重开失败后继续写日志」**崩**（栈顶正是 `NCFileDestination.log(context:)`），
    改后全程安全；正常轮转输出**逐字节相同**（`test.1.log size=1070` / `test.log size=0`）。
 
 **新发现（未改，已列待办）**：`assertionFailure` 全库 **17 处**同型模式，按「降级是否可用」
@@ -655,9 +655,9 @@ DocC 读到的是「有个叫 `for` 的参数不存在，而 `range` 没有文�
 ③' 反证 ×2 各报**预期那条** · ④ `build.sh` **0 error**（dylib 已重编）· ⑤ 双运行时 **117 行
 IDENTICAL**（末行 `DONE`）· ⑥ macOS 分支 **0 诊断**。
 
-> **方法论教训（本轮最值钱）**：第一次跑「优化档矩阵」时把库编成 `libFdy.dylib` 再让探针链接，
+> **方法论教训（本轮最值钱）**：第一次跑「优化档矩阵」时把库编成 `libNC.dylib` 再让探针链接，
 > 四档结果**完全相同** —— 因为被考察的代码在 dylib 里，优化档由 dylib 决定，探针的 `-O` 根本没
-> 作用到它。修正为「探针与 `Sources/Fdy/**` 一起编译」后矩阵才分出层次。
+> 作用到它。修正为「探针与 `Sources/Nico/**` 一起编译」后矩阵才分出层次。
 > **凡「行为随构建配置变化」的实验，必须确认优化档作用在了被考察的那段代码上。**
 
 工具：`.build/structprobe/run_fix8.sh`（断言矩阵 / 空色数组 / 已关闭 handle）、
@@ -667,128 +667,128 @@ IDENTICAL**（末行 `DONE`）· ⑥ macOS 分支 **0 诊断**。
 
 ## [0.1.0] - 2026-09-18
 
-**Fdy 首次发布。**
+**NC 首次发布。**
 
 上一版 `Dy` 0.0.2 是 4 个 target、iOS 13 起的多模块库；本版是彻底重构 ——
 包名、模块结构、命名空间前缀、平台门槛全部变更，**不提供渐进迁移路径**。
 
 ### 破坏性变更
 
-> **范围说明**：下面「包与平台」「命名空间重命名」两节严格说是 `Dy` → `Fdy` 的**沿革变更**
-> （`0.0.2` 从未以 `Fdy` 之名对外发布过），列在此处只为让升级者一次看全全部差异；
+> **范围说明**：下面「包与平台」「命名空间重命名」两节严格说是 `Dy` → `NC` 的**沿革变更**
+> （`0.0.2` 从未以 `NC` 之名对外发布过），列在此处只为让升级者一次看全全部差异；
 > 「零全局符号」「运算符 → 具名方法」「构造器 / 下标加前缀」「删除与系统重复的转换方法」四节
 > 才是**本次 0.1.0 真正引入的破坏面**。
 
 #### 包与平台
 
-- 包名 `Dy` → `Fdy`；`DyCore` / `DyLogger` / `DyComponent` / `DyTemplate` 四个 target **合并为单一 target `Fdy`**
+- 包名 `Dy` → `NC`；`DyCore` / `DyLogger` / `DyComponent` / `DyTemplate` 四个 target **合并为单一 target `NC`**
 - 最低平台 iOS 13 → **iOS 18**；swift-tools-version 5.10 → 6.0（Swift 语言模式 v5）
-- 目录平铺为 `Sources/Fdy/{Chain, Combine, Common, Components, Extensions, Logger, Protocols}`
+- 目录平铺为 `Sources/Nico/{Chain, Combine, Common, Components, Extensions, Logger, Protocols}`
 
 #### 命名空间重命名
 
 | 原 | 现 |
 |---|---|
-| `import DyCore` / `DyLogger` / `DyComponent` / `DyTemplate` | `import Fdy` |
-| `x.dy` | `x.fdy` |
-| `DyWrapper<T>` | `FdyWrapper<T>` |
-| `DyExtension` | `FdyExtension` |
+| `import DyCore` / `DyLogger` / `DyComponent` / `DyTemplate` | `import Nico` |
+| `x.dy` | `x.nc` |
+| `DyWrapper<T>` | `NCWrapper<T>` |
+| `DyExtension` | `NCExtension` |
 
 #### 零全局符号
 
 全库不再向宿主命名空间铺设任何符号 —— 接入后**不会因撞名导致编译失败**：
 
 - 删除 **55 个运算符重载**、**2 个 `precedencegroup`**、**2 个顶层自由函数**（`CATransform3D` 的 `==` / `!=`）
-- **33 个 `init`** 与 **8 个 `subscript`** 一律加 `fdy_` 前缀（前缀写在**首个参数标签**上，内部参数名保持自然名）
-- 运算符一律改为 `fdy_` 具名方法（非变异用现在式、变异用祈使式）
-- 唯一保留的运算符：`FdyLogLevel.<` —— 作用在本库自有类型上，宿主撞不到名
+- **33 个 `init`** 与 **8 个 `subscript`** 一律加 `nc_` 前缀（前缀写在**首个参数标签**上，内部参数名保持自然名）
+- 运算符一律改为 `nc_` 具名方法（非变异用现在式、变异用祈使式）
+- 唯一保留的运算符：`NCLogLevel.<` —— 作用在本库自有类型上，宿主撞不到名
 
 #### 运算符 → 具名方法
 
 | 原写法 | 现写法 |
 |---|---|
-| `p1 + p2` / `p1 += p2` | `p1.fdy_adding(p2)` / `p1.fdy_add(p2)` |
-| `p1 - p2` / `p1 -= p2` | `p1.fdy_subtracting(p2)` / `p1.fdy_subtract(p2)` |
-| `size * 2` / `size *= 2` | `size.fdy_scaled(by: 2)` / `size.fdy_scale(by: 2)` |
-| `size1 * size2` | `size1.fdy_multiplied(by: size2)` |
-| `size / 2` | `size.fdy_divided(by: 2)` |
-| `-vector` | `vector.fdy_negated()` |
-| `"ab" * 3` | `"ab".fdy_repeated(3)` |
-| `dict1 + dict2` | `dict1.fdy_merging(dict2)` |
-| `dict1 - keys` | `dict1.fdy_removing(keys: keys)` |
-| `text =~ "\\d+"` | `text.fdy_isMatch(pattern: "\\d+")` |
-| `text ~= regex` | `text.fdy_matches(regex)` |
-| `pred1 + pred2` / `!pred` | `pred1.fdy_and(pred2)` / `pred.fdy_not()` |
+| `p1 + p2` / `p1 += p2` | `p1.nc_adding(p2)` / `p1.nc_add(p2)` |
+| `p1 - p2` / `p1 -= p2` | `p1.nc_subtracting(p2)` / `p1.nc_subtract(p2)` |
+| `size * 2` / `size *= 2` | `size.nc_scaled(by: 2)` / `size.nc_scale(by: 2)` |
+| `size1 * size2` | `size1.nc_multiplied(by: size2)` |
+| `size / 2` | `size.nc_divided(by: 2)` |
+| `-vector` | `vector.nc_negated()` |
+| `"ab" * 3` | `"ab".nc_repeated(3)` |
+| `dict1 + dict2` | `dict1.nc_merging(dict2)` |
+| `dict1 - keys` | `dict1.nc_removing(keys: keys)` |
+| `text =~ "\\d+"` | `text.nc_isMatch(pattern: "\\d+")` |
+| `text ~= regex` | `text.nc_matches(regex)` |
+| `pred1 + pred2` / `!pred` | `pred1.nc_and(pred2)` / `pred.nc_not()` |
 | `property <<< publisher` | `property.bind(from: publisher)` |
-| `transformA == transformB` | `transformA.fdy_isEqual(to: transformB)` |
-| `optional ?= value` | `optional.fdy_assignIfNotNil(value)` |
-| `optional ??= value` | `optional.fdy_assignIfNil(value)` |
-| `optional == rawValue` | `optional.fdy_isEqual(to: rawValue)` |
+| `transformA == transformB` | `transformA.nc_isEqual(to: transformB)` |
+| `optional ?= value` | `optional.nc_assignIfNotNil(value)` |
+| `optional ??= value` | `optional.nc_assignIfNil(value)` |
+| `optional == rawValue` | `optional.nc_isEqual(to: rawValue)` |
 
 #### 构造器 / 下标加前缀（示例）
 
 | 原写法 | 现写法 |
 |---|---|
-| `UIColor(hex:)` | `UIColor(fdy_hex:)` |
-| `UILabel(text:)` | `UILabel(fdy_text:)` |
-| `CGRect(center:size:)` | `CGRect(fdy_center:size:)` |
-| `Date(timestamp:)` | `Date(fdy_timestamp:)` |
-| `CATransform3D(tx:ty:tz:)` | `CATransform3D(fdy_tx:ty:tz:)` |
-| `str[safe: 1]` | `str[fdy_safe: 1]` |
-| `arr[offset: 1]` | `arr[fdy_offset: 1]` |
-| `str[range: 1..<4]` | `str[fdy_range: 1..<4]` —— 安全子串，越界返回 `nil` |
-| `arr[range: 1..<3]` | `arr[fdy_slice: 1..<3]` —— 切片，返回 `SubSequence` |
-| `dict[path: ["a"]]` | `dict[fdy_path: ["a"]]` |
+| `UIColor(hex:)` | `UIColor(nc_hex:)` |
+| `UILabel(text:)` | `UILabel(nc_text:)` |
+| `CGRect(center:size:)` | `CGRect(nc_center:size:)` |
+| `Date(timestamp:)` | `Date(nc_timestamp:)` |
+| `CATransform3D(tx:ty:tz:)` | `CATransform3D(nc_tx:ty:tz:)` |
+| `str[safe: 1]` | `str[nc_safe: 1]` |
+| `arr[offset: 1]` | `arr[nc_offset: 1]` |
+| `str[range: 1..<4]` | `str[nc_range: 1..<4]` —— 安全子串，越界返回 `nil` |
+| `arr[range: 1..<3]` | `arr[nc_slice: 1..<3]` —— 切片，返回 `SubSequence` |
+| `dict[path: ["a"]]` | `dict[nc_path: ["a"]]` |
 
-> 下标前缀必须写成**双词**形式（`subscript(fdy_safe index: Int)`）——
-> 单名下标在 Swift 中**没有外部标签**，`subscript(fdy_x: T)` 与 `subscript(_: T)` 是同一个符号。
+> 下标前缀必须写成**双词**形式（`subscript(nc_safe index: Int)`）——
+> 单名下标在 Swift 中**没有外部标签**，`subscript(nc_x: T)` 与 `subscript(_: T)` 是同一个符号。
 
 #### 删除与系统重复的转换方法
 
 | 原写法 | 现写法 |
 |---|---|
-| `n.fdy_Int()` | `Int(n)` |
-| `n.fdy_Int64()` | `Int64(n)` |
-| `n.fdy_UInt()` | `UInt(n)` |
-| `n.fdy_UInt64()` | `UInt64(n)` |
-| `n.fdy_Float()` | `Float(n)` |
-| `n.fdy_Double()` | `Double(n)` |
-| `n.fdy_CGFloat()` | `CGFloat(n)` |
-| `table.fdy.removeTableHeaderView()` | `table.fdy.tableHeaderView(nil)` |
-| `table.fdy.removeTableFooterView()` | `table.fdy.tableFooterView(nil)` |
+| `n.nc_Int()` | `Int(n)` |
+| `n.nc_Int64()` | `Int64(n)` |
+| `n.nc_UInt()` | `UInt(n)` |
+| `n.nc_UInt64()` | `UInt64(n)` |
+| `n.nc_Float()` | `Float(n)` |
+| `n.nc_Double()` | `Double(n)` |
+| `n.nc_CGFloat()` | `CGFloat(n)` |
+| `table.nc.removeTableHeaderView()` | `table.nc.tableHeaderView(nil)` |
+| `table.nc.removeTableFooterView()` | `table.nc.tableFooterView(nil)` |
 
 - `BinaryInteger` / `BinaryFloatingPoint` 上**各 7 个**（共 14 个）转换方法删除：系统构造器**更短**，
-  包装零收益；且与 `String.fdy_Int()`（**解析失败静默返回 `0`**，语义完全不同）同名异义，极易误用
+  包装零收益；且与 `String.nc_Int()`（**解析失败静默返回 `0`**，语义完全不同）同名异义，极易误用
 - `UITableView` 链式的 `removeTableHeaderView()` / `removeTableFooterView()` 删除：与 `tableHeaderView(nil)` 完全等价
-- **刻意保留**：`Date` 的 8 个日历谓词（`fdy_isToday` 等）与 `String.fdy_nsRange(from:)` ——
-  系统写法长 3–5 倍（`Calendar.current.isDateInToday(d)` vs `d.fdy_isToday()`），删掉是净损失；理由已写进各自 `doc`
+- **刻意保留**：`Date` 的 8 个日历谓词（`nc_isToday` 等）与 `String.nc_nsRange(from:)` ——
+  系统写法长 3–5 倍（`Calendar.current.isDateInToday(d)` vs `d.nc_isToday()`），删掉是净损失；理由已写进各自 `doc`
 
 ### 有意损失
 
 - **翻转方向消失**：`2 * point` / `2 * size` / `2 * vector` / `3 * "ab"` 不再可用
 - **`switch` 中的正则字符串静默降级**：删除 `String ~= String` 后，`switch text { case "\\d+": }`
-  由「正则命中」变为「字面量相等」，**且不报编译错**。需要正则请写 `if text.fdy_isMatch(pattern:)`
-- `CATransform3D` 的 `a == b` / `a != b` 不可用，改 `a.fdy_isEqual(to: b)`
-- 下标不再有「同一表达式因上下文返回不同类型」的隐性行为（`fdy_range` 与 `fdy_slice` 已分离）
+  由「正则命中」变为「字面量相等」，**且不报编译错**。需要正则请写 `if text.nc_isMatch(pattern:)`
+- `CATransform3D` 的 `a == b` / `a != b` 不可用，改 `a.nc_isEqual(to: b)`
+- 下标不再有「同一表达式因上下文返回不同类型」的隐性行为（`nc_range` 与 `nc_slice` 已分离）
 
 ### 新增
 
 - **`bind(from:)` 形参放宽为泛型**：`AnyPublisher<Value, Never>` → `P: Publisher where P.Output == Value, P.Failure == Never`。
-  `Published.Publisher`、`Subject`、库自有的 `FdyControlEvent`、以及 `map`/`filter` 中间流现在都能**直接传入**，
-  不再需要 `.eraseToAnyPublisher()`（旧签名下连 `FdyControlEvent` 自己都传不进去）。旧写法（传 `AnyPublisher`）不受影响。
-- **值类型 `.fdy` 命名空间**：`FdyExtension` conformance 新增 **23 条**、总量达 **29 条**，
-  `FdyWrapper.with(_:)` / `do(_:)` / `build()` 对值类型**真正可用**（此前文档示例用的是未登记类型，实际编不过）
+  `Published.Publisher`、`Subject`、库自有的 `NCControlEvent`、以及 `map`/`filter` 中间流现在都能**直接传入**，
+  不再需要 `.eraseToAnyPublisher()`（旧签名下连 `NCControlEvent` 自己都传不进去）。旧写法（传 `AnyPublisher`）不受影响。
+- **值类型 `.nc` 命名空间**：`NCExtension` conformance 新增 **23 条**、总量达 **29 条**，
+  `NCWrapper.with(_:)` / `do(_:)` / `build()` 对值类型**真正可用**（此前文档示例用的是未登记类型，实际编不过）
   新增登记：`CGPoint` `CGSize` `CGRect` `CGVector` `CGAffineTransform` `CGColor` `CGPath` `CGImage`
   `Array` `Dictionary` `Character` `Bool` `Optional` `Range` `ClosedRange`
   `Data` `Decimal` `IndexPath` `Measurement` `NSRange` `URL` `URLRequest` `UUID`
 - `UIScrollView.contentOffsetClamped(_:animated:)` —— 裁剪式滚动；`contentOffset(_:animated:)` 改为**直传不裁剪**，对齐 UIKit 语义
-- `FdyViewBuilder` 补 `buildExpression`，调用侧 `if` / `if-else` / `for` 现在可编译
+- `NCViewBuilder` 补 `buildExpression`，调用侧 `if` / `if-else` / `for` 现在可编译
 - `UIView` 补 `right(_:)` / `bottom(_:)` 链式约束
 - `UICollectionView` 的 `scrollEdgeAppearance(_:)` —— 原无参版本改名 `scrollEdgeAppearanceSynced()`
 - **常用类链式补全（第 1–2 批，共 8 个类 / 8 个文件 / 101 个新增方法）**：
   - 第 1 批（P0 控件与几何，68 个）：`UIColor`(5) `UIFont`(5) `UIImage`(30) `UIBezierPath`(17) `UIStepper`(7) `NSLayoutConstraint`(4)
   - 第 2 批（P0 集合视图，33 个）：`UICollectionViewCell`(10，新建) `UITableViewCell`（1 → 24，整体重写）
-  - `UIImage` 链式在底层 `fdy_*` 返回 `nil` 时（如越界裁剪）**保留原图并继续**，不会静默换成空图
+  - `UIImage` 链式在底层 `nc_*` 返回 `nil` 时（如越界裁剪）**保留原图并继续**，不会静默换成空图
   - `UIStepper` 的三个数值 setter 对非法值**先 `guard` 再静默忽略** —— 裸写 `base.stepValue = 0` 会抛
     `NSInvalidArgumentException` **直接终止进程**（Swift catch 不住），链式版比裸属性更安全是主动设计
   - `UICollectionViewCell` **没有** `setSelected(_:animated:)` / `setHighlighted(_:animated:)`（`UITableViewCell` 独有），
@@ -800,33 +800,33 @@ IDENTICAL**（末行 `DONE`）· ⑥ macOS 分支 **0 诊断**。
 - `contentOffsetClamped` **修正上界公式**（原式漏减 `bounds` 尺寸，能滚出可视区）
 - `UITextView.scrollToTop/Bottom` 改名 `scrollToTextStart/End`，并**修 UTF-16 索引 bug**（原用字素簇计数当 `NSRange.location`）
 - `UIRefreshControl.stopRefreshing` 回落点改为 `-contentInset.top`
-- `NSMutableAttributedString` 段落属性改为**增量修改**（新增 `fdy_updateParagraphStyle` helper），`alignment` 改可选 —— 不再把居中文本静默掰回左对齐
-- `FdyAppVersion` 支持 1…3 段补零解析（修 2 段版本号 `fdy_isNewVersion` 恒 `false`）
-- `FdyPermissionChecker.finishLocationAuth` 改为锁外回调（**修真实死锁**：原持锁期间跑外部回调，回调内再请求定位即撞非递归锁）
-- `FdyScreenCaptureMonitor` 补 `deinit` 注销观察者
+- `NSMutableAttributedString` 段落属性改为**增量修改**（新增 `nc_updateParagraphStyle` helper），`alignment` 改可选 —— 不再把居中文本静默掰回左对齐
+- `NCAppVersion` 支持 1…3 段补零解析（修 2 段版本号 `nc_isNewVersion` 恒 `false`）
+- `NCPermissionChecker.finishLocationAuth` 改为锁外回调（**修真实死锁**：原持锁期间跑外部回调，回调内再请求定位即撞非递归锁）
+- `NCScreenCaptureMonitor` 补 `deinit` 注销观察者
 - `UIAlertController.show(from:)` 竞态修复（检查移入 async 块）
-- `FdyAppearance` 改为直接赋值窗口（实测 `appearance()` 代理对 `overrideUserInterfaceStyle` **不生效**）
+- `NCAppearance` 改为直接赋值窗口（实测 `appearance()` 代理对 `overrideUserInterfaceStyle` **不生效**）
 - `UIImageView.blur/removeBlur` 打标记，只删自建视图
 - **水印 / 粒子发射器不再误删宿主图层**（`Extensions/UIKit/UIView/UIView+Effects.swift`）：原先按 `layer.name` 判定归属 ——
   水印用 `"dy.watermark"`、发射器用 `"emitter" || $0.name == nil`，后者会**连同宿主所有未命名的 `CAEmitterLayer` 一起删掉**。
-  现改用私有子类类型标记（`FdyWatermarkLayer` / `FdyEmitterLayer`），归属判定一律 `is` 类型，撞车与误删都不可能发生
+  现改用私有子类类型标记（`NCWatermarkLayer` / `NCEmitterLayer`），归属判定一律 `is` 类型，撞车与误删都不可能发生
 - `UITabBar` 状态分支补 `else`
 - `Timer.mode(_:)` → `addToCurrentRunLoop(mode:)` 并补 `invalidate()`
 - `CALayer.masksToBounds` 去默认值；`UITableView.separatorStyle` 去默认值
-- 删除 `fdy_captureScreenshot` 等链式方法的冗余 `@MainActor` 标注
+- 删除 `nc_captureScreenshot` 等链式方法的冗余 `@MainActor` 标注
 - 删除 **10 类零引用 API** 与 **7 处子类逐字重复父类**的定义（`tintColor` ×4、`UILabel.sizeToFit`、`UIStackView` ×2 等）
 - 删除 `UIRefreshControl.add2` 空实现、`CAShapeLayer.fillColor` 的 `CGColor` 重载（消除 `fillColor(nil)` 歧义）
-- 修正 `ffdy_loadViewController` 拼写 → `fdy_loadViewController`
-- `FdyScreen.widthRatio` → `adaptiveRatio`；`secureTextEntry` → `isSecureTextEntry`；
+- 修正 `fnc_loadViewController` 拼写 → `nc_loadViewController`
+- `NCScreen.widthRatio` → `adaptiveRatio`；`secureTextEntry` → `isSecureTextEntry`；
   `UILabel.shadowColor/shadowOffset` → `textShadowColor/textShadowOffset`（区分图层阴影）；
   `UIStackView` 两处补 `is`；`String+Hash.swift` → `String+Base64.swift`（文件名与内容不符）
 
 ### 并发
 
-- `FdyGlobal` 撤掉 `@unchecked Sendable`
-- `fdyG` 的 `screen` / `appearance` / `skinManager` / `screenCaptureMonitor` / `haptic` 标 `@MainActor`，**须在主线程调用**
-- `FdyScreen` / `FdyAppearance` / `FdyScreenCaptureMonitor` 整类标 `@MainActor`；`FdyHelper` 改成员级标注（整类会误伤非 UI 成员）
-- `FdyPath` 的 8 个 `lazy var` 改 `let`（消除并发首访竞争）；`FdyScreen.tabBarHeight` 改 `let`
+- `NCGlobal` 撤掉 `@unchecked Sendable`
+- `ncG` 的 `screen` / `appearance` / `skinManager` / `screenCaptureMonitor` / `haptic` 标 `@MainActor`，**须在主线程调用**
+- `NCScreen` / `NCAppearance` / `NCScreenCaptureMonitor` 整类标 `@MainActor`；`NCHelper` 改成员级标注（整类会误伤非 UI 成员）
+- `NCPath` 的 8 个 `lazy var` 改 `let`（消除并发首访竞争）；`NCScreen.tabBarHeight` 改 `let`
 
 ### 已知限制
 
@@ -853,7 +853,7 @@ IDENTICAL**（末行 `DONE`）· ⑥ macOS 分支 **0 诊断**。
   想稳定生效只能二选一。
 - 验证脚手架（`.build/structprobe/`：8 个跨模块探针 + 1 个行为探针 app）为**本机路径，不入库**
 
-[0.3.0]: https://github.com/xxwang/fdy-swift/releases/tag/0.3.0
-[0.2.1]: https://github.com/xxwang/fdy-swift/releases/tag/0.2.1
-[0.2.0]: https://github.com/xxwang/fdy-swift/releases/tag/0.2.0
-[0.1.0]: https://github.com/xxwang/fdy-swift/releases/tag/0.1.0
+[0.3.0]: https://github.com/xxwang/nico-swift/releases/tag/0.3.0
+[0.2.1]: https://github.com/xxwang/nico-swift/releases/tag/0.2.1
+[0.2.0]: https://github.com/xxwang/nico-swift/releases/tag/0.2.0
+[0.1.0]: https://github.com/xxwang/nico-swift/releases/tag/0.1.0

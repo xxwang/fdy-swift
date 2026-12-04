@@ -1,6 +1,6 @@
-# fdy-swift · 工程规范（AI 开工必读）
+# nico-swift · 工程规范（AI 开工必读）
 
-> **本文件只放 fdy-swift 专属判据**。跨项目通用规范（完成判据 / 工具陷阱红线 / 注释·命名通则 / 文档分层）
+> **本文件只放 nico-swift 专属判据**。跨项目通用规范（完成判据 / 工具陷阱红线 / 注释·命名通则 / 文档分层）
 > 在**本机用户级规则目录**（会话自动加载）与**本仓库 `CONVENTIONS.md`**（同源副本）里，此处**不重复**。
 > 体例是**判据清单**，不是教程：只写「做什么 / 怎么验 / 什么算错」，不写推导过程。
 > 详细推导、逐轮判据来源、历史批次记录属内部治理材料，**不进版本控制**。
@@ -10,7 +10,7 @@
 
 ## 0 · 项目与环境事实
 
-- **包**：SwiftPM，`tools 6.0` · `platforms: [.iOS(.v18)]` · `swiftLanguageMode(.v5)` · 单 target `Fdy`。
+- **包**：SwiftPM，`tools 6.0` · `platforms: [.iOS(.v18)]` · `swiftLanguageMode(.v5)` · 单 target `Nico`。
 - **本机工具链**：Xcode 27.0 / SDK 27.0 / Swift 6.4 / swiftformat 0.63.0。
 - **无 `Tests/` target** ⇒ `swift test` 不可用；验证全部靠下面的编译关卡与行为探针。
 - **`xcodebuild` 在本机沙箱内不可用**（报依赖解析失败，非代码问题）；CI 上可用。
@@ -51,7 +51,7 @@ xcrun swiftc -typecheck -target arm64-apple-ios18.0-simulator -sdk "$SDK" -swift
 **③' 的 2 个反证**：`subscript_negative` · `bind_negative`（每轮必跑）。
 另有 `batch3_negative` / `batch4_negative` 是**一次性可用性反证**，只在新增或调整 `@available` 时跑。
 
-- **③ 是唯一能抓「漏登记 conformance」与「改名后外界写不出来」的关卡**。探针开头必须 `import Fdy`，
+- **③ 是唯一能抓「漏登记 conformance」与「改名后外界写不出来」的关卡**。探针开头必须 `import Nico`，
   否则满屏 `cannot find type` 属假阴性。
 - 探针脚手架在 `.build/structprobe/`（**不入版本控制**，需按内部规格重建）；
   探针与临时输出一律放这里，**别放 `/tmp`**（会被清空）。
@@ -72,8 +72,8 @@ xcrun swiftc -typecheck -target arm64-apple-ios18.0-simulator -sdk "$SDK" -swift
 - **④ 行为改动必须探针实测**，不接受纸面推导。
 - ⛔ **跑 ⑤ 前必须 `rm -f v_18.txt v_265.txt`**（本项目就这两个输出文件）。
 - ⛔ **④⑤ 类脚本不加 `set -e`**：`simctl boot` 对已 Booted 设备返回非 0 ⇒ 2 秒静默退出，像跑完了。
-- ⛔ **探针操作 window 必须认 `UIWindow.fdy_keyWindow`**：`UIWindow(frame:)` 建的窗口在 scene 架构下
-  **不进 `scene.windows`** ⇒ 对 `self.window` 的赋值全部落空（而 `fdy_keyWindow != nil` 仍为 true，很隐蔽）。
+- ⛔ **探针操作 window 必须认 `UIWindow.nc_keyWindow`**：`UIWindow(frame:)` 建的窗口在 scene 架构下
+  **不进 `scene.windows`** ⇒ 对 `self.window` 的赋值全部落空（而 `nc_keyWindow != nil` 仍为 true，很隐蔽）。
   **nav 里不可放 nav**（`Pushing a navigation controller is not supported` 直接终止进程）⇒ 造深层级用 nav / tab 交替。
 
 ## 2 · 不可回退契约
@@ -82,47 +82,47 @@ xcrun swiftc -typecheck -target arm64-apple-ios18.0-simulator -sdk "$SDK" -swift
 
 ### 2.1 零全局符号
 
-- **无运算符重载、无 `precedencegroup`、无顶层自由函数**。唯一保留运算符 `FdyLogLevel.<`。
-- 系统类型 `init` 把 `fdy_` 写在**首个参数标签**（`UIColor(fdy_hex:)`）；
-  `subscript` 前缀**必须双词**（单名 subscript 无外部标签，`arr[fdy_x: 0]` 报 `extraneous argument label`）。
+- **无运算符重载、无 `precedencegroup`、无顶层自由函数**。唯一保留运算符 `NCLogLevel.<`。
+- 系统类型 `init` 把 `nc_` 写在**首个参数标签**（`UIColor(nc_hex:)`）；
+  `subscript` 前缀**必须双词**（单名 subscript 无外部标签，`arr[nc_x: 0]` 报 `extraneous argument label`）。
 - **理由**：碰撞有两种 —— 两模块都声明 → `ambiguous use`；**宿主自己声明 → 不报错、无警告，
   宿主实现静默胜出、库的版本被无声取代**。后者才是要害。
 - **有意损失**（别去「修」）：`2 * point` 翻转方向消失；`switch` 里正则字符串**静默降级为字面量比较**。
 
-### 2.2 `FdyWrapper` 两类语义
+### 2.2 `NCWrapper` 两类语义
 
 - **不可变值类型**（`UIImage` / `UIColor` / `UIFont` / `Date`）用 `where Base == X` + `base = 新实例`
   ⇒ 调用方原对象不受影响。
 - **可变引用类型**（`UIView` / `UIBezierPath` / `NSLayoutConstraint` / `UIStepper`）用 `where Base: X` **就地改**。
 - `init` 是 internal ⇒ **链式只写库内**，宿主不能自己拼。
 
-### 2.3 `FdyExtension` conformance 共 **32 条**
+### 2.3 `NCExtension` conformance 共 **32 条**
 
 - 清点必须**行首锚定 + 去重**：
   ```bash
-  grep -rhE '^extension [A-Za-z0-9_.]+: FdyExtension' Sources/ | sort -u | wc -l   # → 32
+  grep -rhE '^extension [A-Za-z0-9_.]+: NCExtension' Sources/ | sort -u | wc -l   # → 32
   ```
   宽松写法会把注释里的引用也数进去 → 假报 60。
-- **判据是「有没有 `.fdy` 链式面」，不是「有没有 `fdy_` 成员」**。`UUID` 有 `fdy_` 方法但**不登记**
+- **判据是「有没有 `.nc` 链式面」，不是「有没有 `nc_` 成员」**。`UUID` 有 `nc_` 方法但**不登记**
   （无链式面，登记出来是个空壳）。
 - 登记位置：**有 Chain 文件的登记在 `X+Chain.swift`，无 Chain 文件的登记在 `X++.swift`**。
-- ⚠️ **struct / enum 不继承 `NSObject`，漏登记即 `.fdy` 静默不可达**。`String` 更险：漏登记**不报错**，
-  静默桥接成 `FdyWrapper<NSString>`。**CF 类型有 Swift 侧继承关系**：给 `CGPath` 登记后
+- ⚠️ **struct / enum 不继承 `NSObject`，漏登记即 `.nc` 静默不可达**。`String` 更险：漏登记**不报错**，
+  静默桥接成 `NCWrapper<NSString>`。**CF 类型有 Swift 侧继承关系**：给 `CGPath` 登记后
   `CGMutablePath` 自动继承，重复声明只报 **warning**。
 - **泛型类型**（`Range` / `Measurement`）conformance 不能写 `where`，登记在无约束类型上
   ⇒ **所有泛型实参同时获得**。
 
 ### 2.4 其余硬契约
 
-- **`FdyButton` 是点击热区 / 防重复点击的唯一入口**（旧名 `FdyHitAreaButton`，已更名）
+- **`NCButton` 是点击热区 / 防重复点击的唯一入口**（旧名 `NCHitAreaButton`，已更名）
   ⇒ 别再给 `UIButton` 注入全局 `point(inside:with:)` 或覆盖 `sendAction`。
-- **有状态管理器一律走全局入口 `fdyG`**，不写 `Xxx.shared`。
-- **`FdyFunc*`（有返回值）与 `FdyAction*`（无返回值）语义不同，必须并存 —— 别再提合并。**
-- **`FdyScreen` 15 个实例成员、`FdySymbol` 4 个不可删**（Swift 不允许经实例访问静态成员）。
+- **有状态管理器一律走全局入口 `ncG`**，不写 `Xxx.shared`。
+- **`NCFunc*`（有返回值）与 `NCAction*`（无返回值）语义不同，必须并存 —— 别再提合并。**
+- **`NCScreen` 15 个实例成员、`NCSymbol` 4 个不可删**（Swift 不允许经实例访问静态成员）。
 - **`extension UIView` / `UIScrollView` 成员自动继承类级隔离，别显式标 `@MainActor`**；
-  `FdyWrapper<Base>` 因泛型拿不到 ⇒ 链式文件里访问 `FdyScreen.*` 必须标。
-- **`FdyControlProperty.bind(from:)` 是泛型**（`<P: Publisher> where P.Output == Value, P.Failure == Never`）
-  ⇒ `Subject` / `@Published` / `FdyControlEvent` / `map·filter` 可**直传**，不需要 `.eraseToAnyPublisher()`。
+  `NCWrapper<Base>` 因泛型拿不到 ⇒ 链式文件里访问 `NCScreen.*` 必须标。
+- **`NCControlProperty.bind(from:)` 是泛型**（`<P: Publisher> where P.Output == Value, P.Failure == Never`）
+  ⇒ `Subject` / `@Published` / `NCControlEvent` / `map·filter` 可**直传**，不需要 `.eraseToAnyPublisher()`。
   **别再收窄回 `AnyPublisher`**（收窄后库自己的事件流都传不进去）。`Failure` 刻意不放宽。
 - **滚动语义**：`contentOffset(_:animated:)` 直传不裁剪，裁剪用 `contentOffsetClamped(_:animated:)`；
   `scrollTo{Top,Bottom,Left,Right}` 统一在 `UIScrollView`、含 `contentInset`、默认 `true`。
@@ -139,21 +139,21 @@ xcrun swiftc -typecheck -target arm64-apple-ios18.0-simulator -sdk "$SDK" -swift
 
 - **文件后缀看有无链式面**：有 Chain 写 `X+Chain.swift`，无写 `X++.swift`。
 - **建 Chain 文件的判据**：**≥3 项可链式属性 → 建；≤2 项 → 不建**。
-  **判掉 ≠ 不可达**（`NSObject` 子类靠继承拿 `.fdy`）；「父类已继承」**必须先实核继承链**。
+  **判掉 ≠ 不可达**（`NSObject` 子类靠继承拿 `.nc`）；「父类已继承」**必须先实核继承链**。
   没先例的形态（如 `Base == X.Type` 静态工厂）**别发明**。
 - ⛔ **「某类的可链式面」= 自身属性 ∪ 父类 Chain 文件里 `where Base: 父类` 的方法**（`Base: UITab` 的 9 项
   对 `UITabGroup` 自动适用）⇒ 只看本类文件**既多报又漏报**；还要**条件编译感知** +
   **平台专属排除**（只声明 `macos(...)` / `visionos(...)` 的）。
-- **命名规范**：**新名 = `fdy_to` + 返回类型原名**，**类型前缀一律保留**
-  （`fdy_toUIImage()` / `fdy_toCGPoint()` / `fdy_toNSRange()`）。全库不再出现 `as`
-  （`NSRange.fdy_toRange(in:)` ↔ `Range.fdy_toNSRange(in:)` 构成对称双向转换）。
-  - **不适用**（保持原样）：`static` 工厂 / `static` 取值（`Date.fdy_date(from:)` 是**解析**，改成 `toDate` 自相矛盾）、
-    区间构造（`BinaryInteger.fdy_range(from:)`）、语义化名（`fdy_toRomanNumeral()`）、
-    **格式化 / 编码 / 截取 / 派生**（`fdy_hexString` / `fdy_jpegBase64String` / `fdy_subData` …）——
+- **命名规范**：**新名 = `nc_to` + 返回类型原名**，**类型前缀一律保留**
+  （`nc_toUIImage()` / `nc_toCGPoint()` / `nc_toNSRange()`）。全库不再出现 `as`
+  （`NSRange.nc_toRange(in:)` ↔ `Range.nc_toNSRange(in:)` 构成对称双向转换）。
+  - **不适用**（保持原样）：`static` 工厂 / `static` 取值（`Date.nc_date(from:)` 是**解析**，改成 `toDate` 自相矛盾）、
+    区间构造（`BinaryInteger.nc_range(from:)`）、语义化名（`nc_toRomanNumeral()`）、
+    **格式化 / 编码 / 截取 / 派生**（`nc_hexString` / `nc_jpegBase64String` / `nc_subData` …）——
     限定词才是信息量所在，加 `to` 反而失真。
-  - ⛔ **禁止全库替换**：有同名符号只有**部分定义**要改（`fdy_string` / `fdy_date` / `fdy_range`）
-    ⇒ `sed -i 's/fdy_x/fdy_y/g'` 必然误伤。**必须逐条对照映射表**。
-- **组件约定**：`init(frame:)` public、`init?(coder:)` 可用、接 `FdySetupable` 并显式实现
+  - ⛔ **禁止全库替换**：有同名符号只有**部分定义**要改（`nc_string` / `nc_date` / `nc_range`）
+    ⇒ `sed -i 's/nc_x/nc_y/g'` 必然误伤。**必须逐条对照映射表**。
+- **组件约定**：`init(frame:)` public、`init?(coder:)` 可用、接 `NCSetupable` 并显式实现
   `setupUI()` / `bindEvents()`、类工厂返回 `-> Self`。
 
 ## 4 · 注释规范（项目部分）
@@ -197,17 +197,17 @@ xcrun swiftc -typecheck -target arm64-apple-ios18.0-simulator -sdk "$SDK" -swift
 - **版本**：tag 形如 `*.*.*`，annotated tag 有两层 hash（`%(objectname)` = tag 对象、
   `%(*objectname)` = 指向的提交）—— 表述时写明是哪一层。
 - **CI**（`.github/workflows/ci.yml`）**只有两步**：**② 格式化检查** + **编译通过**
-  （`xcodebuild -scheme Fdy -destination 'generic/platform=iOS Simulator' build`，判据 = 退出码 0
+  （`xcodebuild -scheme Nico -destination 'generic/platform=iOS Simulator' build`，判据 = 退出码 0
   且出现 `** BUILD SUCCEEDED **`）。
   - `runs-on: xcode-27` 是**硬要求**（库内 9 处 `@available(iOS 27.0, *)`），不能降。
   - `release.yml`：tag `*.*.*` → 建 Release，经 `workflow_call` 复用 `ci.yml`。
   - ⛔ **CI 不覆盖 ① / ③③' / ④ / ⑤ / ⑥**（探针不入库）⇒ 这些**一律本机跑**，且**不假装 CI 覆盖了**。
-- **查 CI 状态**：本机无 `gh` ⇒ `curl -s api.github.com/repos/xxwang/fdy-swift/actions/runs`，看 `conclusion`。
+- **查 CI 状态**：本机无 `gh` ⇒ `curl -s api.github.com/repos/xxwang/nico-swift/actions/runs`，看 `conclusion`。
 
 ## 7 · 文档落位
 
 - **通用规范**（跨项目判据）→ 本机**用户级规则目录**（自动加载）+ 本仓库 **`CONVENTIONS.md`**（同源副本）。
-- **项目规范**（本文件）→ 只放 fdy-swift 专属判据；通用内容**不在此重复**。
+- **项目规范**（本文件）→ 只放 nico-swift 专属判据；通用内容**不在此重复**。
 - **明细** → 内部治理档（不入库）：推导、历史批次、实测数据。
 - ⛔ **同一份判据不许两处并存**（必然漂移）。
 - **一次性方案 / 审计记录用完即弃**：结论并入规范后原档即可移除。
