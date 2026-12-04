@@ -24,7 +24,7 @@
 | # | 关卡 | 期望 |
 |---|---|---|
 | ① | 整模块 typecheck | **0 error / 3 warning**（环境级 `_SwiftifyImport` 噪音不计入） |
-| ② | `swiftformat --lint --no-cache Sources/` | **0/289** |
+| ② | `swiftformat --lint --cache ignore Sources/` | **0/289** |
 | ③ | 跨模块 typecheck **×13 正向** | **0 诊断** |
 | ③' | 同上 **×2 反证** | **必须报出预期的那一条**（判据是身份，不是条数） |
 | ④ | `zsh .build/structprobe/build.sh` | 0 error（**必须看 `check_errors` 输出**，别只看末尾「构建完成」） |
@@ -166,7 +166,7 @@ xcrun swiftc -typecheck -target arm64-apple-ios18.0-simulator -sdk "$SDK" -swift
 - **`// MARK:` 块内散文按空 `//` 分段整段处置**：段内命中保留标记 → 整段留，否则整段删
   （逐行判会劈开段落、留半句话）。
 - **注释改动的不变量（每次必核）**：**文件清单不变 · 代码 token 逐行相同 · ② 0/289 · ① 0 error / 3 warning**。
-  - ⛔ **② 复跑一律加 `--no-cache`，且必须在改动落盘之后跑**（曾沿用改动前记录报 0/288，实际 3/289）。
+  - ⛔ **② 复跑一律加 `--cache ignore`（0.64.x 已移除 `--no-cache`），且必须在改动落盘之后跑**（曾沿用改动前记录报 0/288，实际 3/289）。
   - ⛔ **`.swiftformat` 会跳过隐藏目录** ⇒ 拿 `.build/` 下的快照直接 lint 会报 `1 file skipped`；
     比对必须把两侧复制到**非隐藏目录**再跑。
 - **master 已明确不处理（别再提案）**：① `UIStepper` / `UISegmentedControl` 的「真实点击」（需 XCUITest）；
